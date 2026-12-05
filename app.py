@@ -231,7 +231,7 @@ if st.button("🔍 SCAN KARO - SAB STOCK CHECK KARO", use_container_width=True):
             if "BULLISH" in val: return "background-color: #d4edda"
             if "BEARISH" in val: return "background-color: #f8d7da"
             return ""
-        st.dataframe(df_result.style.applymap(color_signal, subset=['Signal']), use_container_width=True, height=600)
+        st.dataframe(df_result.style.map(color_signal, subset=['Signal']), use_container_width=True, height=600)
         strong = df_result[df_result["Signal"].str.contains("STRONG BULLISH")]
         strong_bear = df_result[df_result["Signal"].str.contains("STRONG BEARISH")]
         if not strong.empty:
