@@ -14,9 +14,19 @@ st.caption("VWAP + EMA 9-21-26 + Buy/Sell + Volume Spike | Sab BAHAR Sidebar me!
 # ============================================================
 st.sidebar.header("🔑 SAB KUCH YAHAN DALO - CODE ME KUCH NAHI!")
 
-UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password", placeholder="Upstox se mila token yahan paste karo")
-TELEGRAM_TOKEN = st.sidebar.text_input("2. Telegram Bot Token", type="password", placeholder="BotFather wala")
-TELEGRAM_CHAT_ID = st.sidebar.text_input("3. Telegram Chat ID", placeholder="userinfobot wala")
+# SECRETS SE AUTO LOAD - Ab baar-baar dalna nahi padega
+try:
+    _TG_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
+    _TG_CHAT = st.secrets.get("TELEGRAM_CHAT_ID", "")
+    _UPSTOX = st.secrets.get("UPSTOX_TOKEN", "")
+except:
+    _TG_TOKEN = ""
+    _TG_CHAT = ""
+    _UPSTOX = ""
+
+UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password", value=_UPSTOX, placeholder="Upstox se mila token yahan paste karo")
+TELEGRAM_TOKEN = st.sidebar.text_input("2. Telegram Bot Token", type="password", value=_TG_TOKEN, placeholder="BotFather wala")
+TELEGRAM_CHAT_ID = st.sidebar.text_input("3. Telegram Chat ID", value=_TG_CHAT, placeholder="userinfobot wala")
 ENABLE_TELEGRAM = st.sidebar.checkbox("Telegram Alert ON", value=True)
 AUTO_REFRESH = st.sidebar.checkbox("Auto Refresh ON (30 sec)", value=True)
 
