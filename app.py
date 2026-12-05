@@ -2,20 +2,25 @@ import streamlit as st
 import pandas as pd
 import requests
 import time
-from datetime import datetime, time as dtime
+from datetime import datetime, time as dtime, timezone, timedelta
 from urllib.parse import quote
+
+# ================= IST TIME FIX =================
+IST = timezone(timedelta(hours=5, minutes=30))
+def now_ist():
+    return datetime.now(IST)
 
 # ================= PAGE SETUP =================
 st.set_page_config(page_title="TOPU SCANNER - PRO", layout="wide")
 st.title("🔥 TOPU SCANNER - PRO LIVE")
-st.caption("VWAP + EMA 9-21-26 + Buy/Sell + Volume Spike | Sector Dabao -> Stock Khulenge!")
+st.caption(f"VWAP + EMA 9-21-26 + Buy/Sell | IST Time: {now_ist().strftime('%d %b %Y, %I:%M:%S %p IST')}")
 
-# ================= TOKEN SETUP - YEHI TERA WALA TARIKA =================
-# 1. UPSTOX TOKEN - DASHBOARD PE DALNA HAI (Roz Naya)
+# ================= TOKEN SETUP =================
+# 1. UPSTOX TOKEN - DASHBOARD PE (Roz Naya)
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo (Dashboard Pe)", type="password", placeholder="Roz subah yaha naya token paste karo")
 
-# 2. TELEGRAM TOKEN + CHAT ID - SECRET ME DALNA HAI (Ek Baar)
-# Streamlit -> Settings -> Secrets me ye dalo:
+# 2. TELEGRAM - SECRET ME (Ek Baar)
+# Secrets me ye dalo:
 # TELEGRAM_BOT_TOKEN = "123456:ABC..."
 # TELEGRAM_CHAT_ID = "123456789"
 try:
@@ -24,7 +29,6 @@ try:
 except:
     TELEGRAM_TOKEN = ""; TELEGRAM_CHAT_ID = ""
 
-# Agar Secret me nahi dala to Dashboard pe bhi option de diya (Backup)
 if not TELEGRAM_TOKEN:
     st.sidebar.info("Telegram Secret me nahi mila, yaha dal lo:")
     TELEGRAM_TOKEN = st.sidebar.text_input("2. Telegram Bot Token (Backup)", type="password")
@@ -36,10 +40,13 @@ INTERVAL = st.sidebar.selectbox("EMA Candle Interval", ["1minute", "5minute", "1
 MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
 
+# IST Time Sidebar me bhi dikhao
+st.sidebar.success(f"🕐 IST Time: {now_ist().strftime('%I:%M:%S %p')}")
+
 if st.sidebar.button("📩 Telegram Test Bhejo", use_container_width=True):
     if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-        r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ TOPU! Telegram Jud Gaya! Ab Alert Aayega!", "disable_notification": False})
+        r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": f"✅ TOPU! Telegram Jud Gaya! Time: {now_ist().strftime('%I:%M:%S %p IST')}", "disable_notification": False})
         if r.status_code == 200:
             st.sidebar.success("✅ Telegram pe gaya! Phone check karo!")
         else:
@@ -48,7 +55,7 @@ if st.sidebar.button("📩 Telegram Test Bhejo", use_container_width=True):
         st.sidebar.error("Telegram Secret me dalo ya yaha dalo!")
 
 if not UPSTOX_TOKEN:
-    st.warning("👈 Pehle Left Side me Upstox Token dalo! Bina Token ke Scan nahi chalega!")
+    st.warning("👈 Pehle Left Side me Upstox Token dalo!")
     st.stop()
 
 # ================= SECTORS - PURA 110+ STOCK =================
@@ -88,7 +95,7 @@ st.info(f"👉 Abhi Khula Hai: **{selected}** | Stock: **{', '.join(SECTORS[sele
 _ema_cache = {}
 
 def is_market_open():
-    now = datetime.now()
+    now = now_ist()
     if now.weekday() >= 5: return False
     return dtime(9,15) <= now.time() <= dtime(15,30)
 
@@ -185,7 +192,9 @@ def get_pro_market_scan(access_token, stock_dict):
 
 # ================= SCAN =================
 if not is_market_open():
-    st.warning(f"⚠️ Market band hai | Samay: {datetime.now().strftime('%H:%M:%S')} | Phir bhi SCAN dabake data dekh sakte ho")
+    st.warning(f"⚠️ Market band hai | IST Time: {now_ist().strftime('%I:%M:%S %p IST')} | Phir bhi SCAN dabake data dekh sakte ho")
+else:
+    st.success(f"🟢 Market KHULA Hai | IST Time: {now_ist().strftime('%I:%M:%S %p IST')}")
 
 col1, col2 = st.columns([3,1])
 with col1:
@@ -209,7 +218,7 @@ if all_scan:
             st.balloons()
             for _, r in strong_all.iterrows():
                 st.error(f"🔥 {r['Stock']} ({r['Sector']}) - STRONG BULLISH @ {r['LTP']}")
-                send_telegram(f"🚨 STRONG BULLISH: {r['Stock']} ({r['Sector']}) @ {r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']}")
+                send_telegram(f"🚨 STRONG BULLISH: {r['Stock']} ({r['Sector']}) @ {r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']} | Time {now_ist().strftime('%I:%M:%S %p IST')}")
     else:
         st.warning("Koi stock filter me nahi aaya - Range % kam karo!")
 
@@ -230,15 +239,15 @@ if scan_clicked:
             st.error(f"🚨 TOPU ALERT! {len(strong)} STRONG BULLISH Mila in {selected}!")
             for _, r in strong.iterrows():
                 st.write(f"🔥 **{r['Stock']}** - {r['Signal']} @ Rs.{r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']}")
-                send_telegram(f"🚨 STRONG BULLISH: {r['Stock']} ({selected}) @ {r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']} | Time {datetime.now().strftime('%H:%M:%S')}")
+                send_telegram(f"🚨 STRONG BULLISH: {r['Stock']} ({selected}) @ {r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']} | Time {now_ist().strftime('%I:%M:%S %p IST')}")
             st.markdown("""<audio autoplay><source src="https://www.soundjay.com/buttons/beep-01a.wav"></audio>""", unsafe_allow_html=True)
         else:
             st.info(f"{selected} me abhi koi STRONG BULLISH nahi hai.")
         csv = df_result.to_csv(index=False).encode('utf-8')
-        st.download_button("📥 Data Download Karo (CSV)", csv, f"topu_{selected}_{datetime.now().strftime('%Y%m%d_%H%M')}.csv", "text/csv")
+        st.download_button("📥 Data Download Karo (CSV)", csv, f"topu_{selected}_{now_ist().strftime('%Y%m%d_%H%M')}.csv", "text/csv")
         if AUTO_REFRESH:
             time.sleep(30); st.rerun()
     else:
         st.warning("Abhi koi stock filter ko poora nahi kar raha - Left se Range % kam karke try karo!")
 
-st.info("💡 Kaise Chalega: Upstox Token Dashboard pe dalo (Roz Naya) | Telegram Secret me hai (Ek Baar) -> Sector Dabao -> SCAN KARO -> STRONG pe Beep + Telegram!")
+st.info("💡 Kaise Chalega: Upstox Token Dashboard pe dalo (Roz Naya) | Telegram Secret me hai (Ek Baar) | Time ab IST me hai -> Sector Dabao -> SCAN KARO -> STRONG pe Beep + Telegram!")
