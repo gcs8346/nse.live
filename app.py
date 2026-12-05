@@ -35,12 +35,12 @@ if not TELEGRAM_TOKEN:
     TELEGRAM_CHAT_ID = st.sidebar.text_input("3. Telegram Chat ID (Backup)")
 
 ENABLE_TELEGRAM = st.sidebar.checkbox("Telegram Alert ON", value=True)
-AUTO_REFRESH = st.sidebar.checkbox("Auto Refresh ON (30 sec)", value=True)
+AUTO_REFRESH = st.sidebar.checkbox("⚡ Live Tick-Tick ON (Har 5 Sec)", value=True)
+REFRESH_SEC = st.sidebar.slider("Tick Speed (Sec)", 3, 15, 5, 1)
 INTERVAL = st.sidebar.selectbox("EMA Candle Interval", ["1minute", "5minute", "15minute"], index=1)
 MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
 
-# IST Time Sidebar me bhi dikhao
 st.sidebar.success(f"🕐 IST Time: {now_ist().strftime('%I:%M:%S %p')}")
 
 if st.sidebar.button("📩 Telegram Test Bhejo", use_container_width=True):
@@ -58,7 +58,7 @@ if not UPSTOX_TOKEN:
     st.warning("👈 Pehle Left Side me Upstox Token dalo!")
     st.stop()
 
-# ================= SECTORS - PURA 110+ STOCK =================
+# ================= SECTORS =================
 SECTORS = {
     "PSU BANK": {"SBIN":"NSE_EQ|INE062A01020","PNB":"NSE_EQ|INE608A01012","BANKBARODA":"NSE_EQ|INE028A01039","CANBK":"NSE_EQ|INE476A01014","UNIONBANK":"NSE_EQ|INE692A01016","IOB":"NSE_EQ|INE565A01029","UCOBANK":"NSE_EQ|INE691A01018","MAHABANK":"NSE_EQ|INE457A01016","CENTRALBK":"NSE_EQ|INE483A01010","PSB":"NSE_EQ|INE608A01012"},
     "PRIVATE BANK": {"HDFCBANK":"NSE_EQ|INE040A01034","ICICIBANK":"NSE_EQ|INE090A01021","AXISBANK":"NSE_EQ|INE238A01034","KOTAKBANK":"NSE_EQ|INE237A01028","INDUSINDBK":"NSE_EQ|INE095A01012","FEDERALBNK":"NSE_EQ|INE171A01029","IDFCFIRSTB":"NSE_EQ|INE092T01019","BANDHANBNK":"NSE_EQ|INE545U01014","YESBANK":"NSE_EQ|INE528G01027","RBLBANK":"NSE_EQ|INE976G01028"},
@@ -196,11 +196,22 @@ if not is_market_open():
 else:
     st.success(f"🟢 Market KHULA Hai | IST Time: {now_ist().strftime('%I:%M:%S %p IST')}")
 
+# Live Tick Clock - Har baar upar Time hilta rahega
+tick_placeholder = st.empty()
+tick_placeholder.info(f"⚡ LIVE TICK: {now_ist().strftime('%I:%M:%S %p IST')} | Sector: {selected} | Auto Tick: {'ON' if AUTO_REFRESH else 'OFF'}")
+
 col1, col2 = st.columns([3,1])
 with col1:
     scan_clicked = st.button(f"🔍 SCAN KARO - {selected} Ke Sab Stock", use_container_width=True)
 with col2:
     all_scan = st.button("🌐 ALL SECTOR SCAN", use_container_width=True)
+
+# Agar Auto Tick ON hai aur abhi Scan nahi daba, to bhi apne aap Scan karo - Tick Tick chalega
+if AUTO_REFRESH and not scan_clicked and not all_scan:
+    # Pehli baar khulte hi auto scan taaki khali na lage
+    if 'auto_started' not in st.session_state:
+        st.session_state.auto_started = True
+        scan_clicked = True
 
 if all_scan:
     st.info("Sab Sector Scan ho raha hai, thoda time lagega...")
@@ -245,9 +256,13 @@ if scan_clicked:
             st.info(f"{selected} me abhi koi STRONG BULLISH nahi hai.")
         csv = df_result.to_csv(index=False).encode('utf-8')
         st.download_button("📥 Data Download Karo (CSV)", csv, f"topu_{selected}_{now_ist().strftime('%Y%m%d_%H%M')}.csv", "text/csv")
-        if AUTO_REFRESH:
-            time.sleep(30); st.rerun()
     else:
         st.warning("Abhi koi stock filter ko poora nahi kar raha - Left se Range % kam karke try karo!")
 
-st.info("💡 Kaise Chalega: Upstox Token Dashboard pe dalo (Roz Naya) | Telegram Secret me hai (Ek Baar) | Time ab IST me hai -> Sector Dabao -> SCAN KARO -> STRONG pe Beep + Telegram!")
+# ================= FAST TICK-TICK AUTO REFRESH - YAHI TERA WALA =================
+if AUTO_REFRESH:
+    st.success(f"⚡ LIVE TICK-TICK ON | Agla Tick {REFRESH_SEC} Sec me | IST: {now_ist().strftime('%I:%M:%S %p')}")
+    time.sleep(REFRESH_SEC)
+    st.rerun()
+
+st.info("💡 Kaise Chalega: Upstox Token Dashboard pe dalo (Roz Naya) | Telegram Secret me hai (Ek Baar) | Time IST me hai | Tick-Tick Har 5 Sec me chalega -> Sector Dabao -> SCAN KARO -> STRONG pe Beep + Telegram!")
