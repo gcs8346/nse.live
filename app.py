@@ -43,7 +43,7 @@ if st.sidebar.button("💾 SAVE KARO", use_container_width=True):
 if st.sidebar.button("📩 Telegram Test Bhejo", use_container_width=True):
     if TELEGRAM_TOKEN and TELEGRAM_CHAT_ID:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-        r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ TOPU! Telegram Jud Gaya! Ab STRONG BULLISH aate hi yahan aayega!"})
+        r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ TOPU! Telegram Jud Gaya! Ab STRONG BULLISH aate hi yahan aayega!", "disable_notification": False})
         if r.status_code == 200:
             st.sidebar.success("✅ Telegram pe gaya! Check karo!")
         else:
@@ -88,7 +88,7 @@ def send_telegram(msg):
         return
     try:
         url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": msg}, timeout=10)
+        requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": msg, "disable_notification": False}, timeout=10)
     except Exception as e:
         st.sidebar.error(f"Telegram Error: {e}")
 
