@@ -299,7 +299,7 @@ if not df_full.empty:
         send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
     st.markdown("---")
     st.subheader("📂 SECTOR WISE - FULL SYSTEM - Serial Wise (Tez wala upar)")
-        sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi 500)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "OTHER"])
+    sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi 500)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "OTHER"])
     if sector_choice == "ALL (Sabhi 500)":
         df_show = df_full
     elif sector_choice == "REPO IMPACT (Naya)":
