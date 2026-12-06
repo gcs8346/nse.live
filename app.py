@@ -416,20 +416,9 @@ if scan_clicked:
           color_signal, subset=['Signal']
          ), use_container_width=True
         )
-        # ===== TOP-5 JODO =====
         st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
-        top5 = df_result.head(5)
-      for idx, r in top5.iterrows():
-        st.success(
-        str(idx+1) + ". " + str(r["Stock"]) +
-        " @ Rs." + str(r["LTP"]) +
-        " | Range " + str(r["Range_%"]) + "%" +
-        " | " + str(r["Signal"])
-        )
-        st.subheader("TOP 5 - REPO WALE")
-        if is_repo:
-        st.info("Repo Impact wale Top-5 upar hi hain")
-        # ===== TOP-5 END =====
+        st.dataframe(df_result.head(5), use_container_width=True)
+        st.write("Top-5 upar dikh raha hai")
         strong = df_result[
          df_result["Signal"].str.contains(
           "STRONG BULLISH"
