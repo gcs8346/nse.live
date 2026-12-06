@@ -411,25 +411,25 @@ if scan_clicked:
             if "BEARISH" in val:
                 return "background-color: #f8d7da"
             return ""
-       # ===== TOP-5 JODO =====
-       st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
-       top5 = df_result.head(5)
-       for idx, r in top5.iterrows():
-       st.success(
-       str(idx+1) + ". " + str(r["Stock"]) +
-       " @ Rs." + str(r["LTP"]) +
-       " | Range " + str(r["Range_%"]) + "%" +
-       " | " + str(r["Signal"])
-        )
-       st.subheader("TOP 5 - REPO WALE")
-       if is_repo:
-        st.info("Repo Impact wale Top-5 upar hi hain")
-        # ===== TOP-5 END =====
         st.dataframe(
          df_result.style.map(
           color_signal, subset=['Signal']
          ), use_container_width=True
         )
+        # ===== TOP-5 JODO =====
+        st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
+        top5 = df_result.head(5)
+        for idx, r in top5.iterrows():
+        st.success(
+        str(idx+1) + ". " + str(r["Stock"]) +
+        " @ Rs." + str(r["LTP"]) +
+        " | Range " + str(r["Range_%"]) + "%" +
+        " | " + str(r["Signal"])
+        )
+        st.subheader("TOP 5 - REPO WALE")
+        if is_repo:
+        st.info("Repo Impact wale Top-5 upar hi hain")
+        # ===== TOP-5 END =====
         strong = df_result[
          df_result["Signal"].str.contains(
           "STRONG BULLISH"
