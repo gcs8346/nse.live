@@ -112,6 +112,44 @@ SECTORS = {
     "REALTY / INFRA": {"DLF":"NSE_EQ|INE271C01023","GODREJPROP":"NSE_EQ|INE484J01027","OBEROIRLTY":"NSE_EQ|INE093I01010","PRESTIGE":"NSE_EQ|INE811K01011","LT":"NSE_EQ|INE018A01030","ADANIENT":"NSE_EQ|INE423A01024","ADANIPORTS":"NSE_EQ|INE742F01042","IRFC":"NSE_EQ|INE883L01015","RVNL":"NSE_EQ|INE415G01027","NBCC":"NSE_EQ|INE095N01024"},
     "INSURANCE": {"LICI":"NSE_EQ|INE0J1Y01017","HDFCLIFE":"NSE_EQ|INE795G01014","SBILIFE":"NSE_EQ|INE123W01016","ICICIPRULI":"NSE_EQ|INE726G01019","ICICIGI":"NSE_EQ|INE765G01017","STARHEALTH":"NSE_EQ|INE575P01011"},
 }
+# ===== PRO TOP-5 - NIFTY 200 - ALAG SECTION =====
+PRO_LIST = [
+"RELIANCE.NS","TCS.NS","HDFCBANK.NS","INFY.NS","ICICIBANK.NS","SBIN.NS","BHARTIARTL.NS","ITC.NS","LT.NS","HINDUNILVR.NS",
+"AXISBANK.NS","KOTAKBANK.NS","BAJFINANCE.NS","ASIANPAINT.NS","MARUTI.NS","TITAN.NS","SUNPHARMA.NS","TATAMOTORS.NS","TATASTEEL.NS","JSWSTEEL.NS",
+"HINDALCO.NS","COALINDIA.NS","NTPC.NS","POWERGRID.NS","ONGC.NS","BPCL.NS","IOC.NS","ADANIENT.NS","ADANIPORTS.NS","ULTRACEMCO.NS",
+"GRASIM.NS","HDFCLIFE.NS","SBILIFE.NS","BAJAJFINSV.NS","BAJAJ-AUTO.NS","EICHERMOT.NS","HEROMOTOCO.NS","M&M.NS","TVSMOTOR.NS","ASHOKLEY.NS",
+"DRREDDY.NS","CIPLA.NS","DIVISLAB.NS","APOLLOHOSP.NS","LUPIN.NS","ZYDUSLIFE.NS","TORNTPHARM.NS","AUROPHARMA.NS","ALKEM.NS","IPCALAB.NS",
+"WIPRO.NS","HCLTECH.NS","TECHM.NS","LTIM.NS","PERSISTENT.NS","COFORGE.NS","MPHASIS.NS","TATACONSUM.NS","NESTLEIND.NS","BRITANNIA.NS",
+"DABUR.NS","GODREJCP.NS","MARICO.NS","COLPAL.NS","UBL.NS","PIDILITIND.NS","BERGEPAINT.NS","HAVELLS.NS","VOLTAS.NS","DIXON.NS",
+"AMBUJACEM.NS","SHREECEM.NS","ACC.NS","DLF.NS","GODREJPROP.NS","OBEROIRLTY.NS","PRESTIGE.NS","PHOENIXLTD.NS","INDUSINDBK.NS","FEDERALBNK.NS",
+"PNB.NS","BANKBARODA.NS","CANBK.NS","UNIONBANK.NS","IDFCFIRSTB.NS","AUBANK.NS","SHRIRAMFIN.NS","CHOLAFIN.NS","MUTHOOTFIN.NS","PFC.NS",
+"RECLTD.NS","IRFC.NS","HAL.NS","BEL.NS","BDL.NS","MAZAGON.NS","COCHINSHIP.NS","RVNL.NS","IRCON.NS","NBCC.NS",
+"NHPC.NS","SJVN.NS","TATAPOWER.NS","ADANIGREEN.NS","ADANIENSOL.NS","TORNTPOWER.NS","JSWENERGY.NS","GAIL.NS","PETRONET.NS","IGL.NS",
+"JINDALSTEL.NS","SAIL.NS","NMDC.NS","VEDL.NS","HINDCOPPER.NS","NATIONALUM.NS","TATAELXSI.NS","KPITTECH.NS","TATASTEEL.NS","TATACOMM.NS",
+"JIOFIN.NS","ZOMATO.NS","PAYTM.NS","NYKAA.NS","DMART.NS","TRENT.NS","VBL.NS","JUBLFOOD.NS","DEVYANI.NS","TITAGARH.NS",
+"CGPOWER.NS","SUZLON.NS","INOXWIND.NS","TATATECH.NS","IDEA.NS","CONCOR.NS","IRCTC.NS","BEML.NS","KPIL.NS","KALYANKJIL.NS"
+]
+
+def get_pro_top5_scan():
+    import yfinance as yf
+    from concurrent.futures import ThreadPoolExecutor
+    def check(sym):
+        try:
+            d = yf.download(sym, period="2d", interval="1d", progress=False, auto_adjust=True)
+            if len(d) < 2: return None
+            prev = float(d["Close"].iloc[-2].item() if hasattr(d["Close"].iloc[-2], "item") else d["Close"].iloc[-2])
+            ltp = float(d["Close"].iloc[-1].item() if hasattr(d["Close"].iloc[-1], "item") else d["Close"].iloc[-1])
+            rng = round(((ltp-prev)/prev)*100, 2)
+            return {"Stock": sym.replace(".NS",""), "LTP": round(ltp,2), "Range_%": rng, "Signal": "🔥 TOP" if rng>2 else "▲ UP" if rng>0 else "▼ DOWN"}
+        except: return None
+    with ThreadPoolExecutor(max_workers=20) as ex:
+        out = list(ex.map(check, PRO_LIST))
+    out = [x for x in out if x]
+    df = pd.DataFrame(out)
+    if not df.empty:
+        df = df.sort_values(by="Range_%", ascending=False)
+    return df
+# ===== PRO SECTION KHATAM =====
 
 def is_market_open():
     now = now_ist()
