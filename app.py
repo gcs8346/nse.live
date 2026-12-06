@@ -36,6 +36,11 @@ MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
 st.sidebar.success("IST: " + now_ist().strftime("%I:%M:%S %p") + " | Repo Rate: 6.0% (RBI 4 Dec)")
 
+# ===== 🔍 CHECK PANEL - NAYA =====
+st.sidebar.markdown("---")
+st.sidebar.subheader("🔍 CODE CHECK")
+CHECK_MODE = st.sidebar.checkbox("CHECK ON Karo (Problem dikhega)", value=True)
+
 st.sidebar.markdown("---")
 st.sidebar.subheader("TELEGRAM CHECK")
 if st.sidebar.button("TELEGRAM TEST KARO", use_container_width=True):
@@ -107,7 +112,7 @@ def get_ema_data(access_token, instrument_key):
     url = "https://api.upstox.com/v2/historical-candle/intraday/" + encoded_key + "/" + INTERVAL
     headers = {"Accept": "application/json", "Authorization": "Bearer " + access_token}
     try:
-        resp = requests.get(url, headers=headers, timeout=15)
+        resp = requests.get(url, headers=headers, timeout=10)
         if resp.status_code != 200: return None
         candles = resp.json().get("data", {}).get("candles", [])
         if len(candles) < 10: return None
@@ -135,34 +140,70 @@ def get_all_instruments():
             if x.get("exchange")=="NSE_EQ" and x.get("tradingsymbol"):
                 m[x["tradingsymbol"]] = x["instrument_key"]
         return m
-    except: return {}
+    except Exception as e:
+        return {"__ERROR__": str(e)}
 
 ALL_MAP = get_all_instruments()
+
+# ===== 🔍 CHECK 1 - INSTRUMENT MAP =====
+if CHECK_MODE:
+    if "__ERROR__" in ALL_MAP:
+        st.error("❌ CHECK 1 FAIL: Instrument List nahi aayi - Error: " + ALL_MAP["__ERROR__"])
+        st.stop()
+    else:
+        st.success(f"✅ CHECK 1 PASS: Instrument List aa gayi - Total {len(ALL_MAP)} stocks")
 
 def get_full_scan(access_token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + access_token}
     results = []
     keys_list = [ALL_MAP[s] for s in stock_names if s in ALL_MAP]
-    rev = {v:k for k,v in ALL_MAP.items()}
+    rev = {v:k for k,v in ALL_MAP.items() if k != "__ERROR__"}
+
+    # ===== 🔍 CHECK 2 - KEYS =====
+    if CHECK_MODE:
+        st.info(f"🔍 CHECK 2: Teri List me {len(stock_names)} stocks | Map me mile {len(keys_list)} | Missing {len(stock_names)-len(keys_list)}")
+        missing = [s for s in stock_names if s not in ALL_MAP]
+        if missing:
+            st.warning(f"⚠️ Missing stocks (Naam galat hai): {missing[:10]}")
+        if len(keys_list)==0:
+            st.error("❌ CHECK 2 FAIL: Koi bhi key nahi mili - ALL_MAP khali hai!")
+            return pd.DataFrame()
+
     progress = st.progress(0)
     total = len(keys_list)
     done = 0
-    for i in range(0, len(keys_list), 500):
-        batch_keys = ",".join(keys_list[i:i+500])
+    # FIX: 500 -> 100 BATCH
+    for i in range(0, len(keys_list), 100):
+        batch_keys = ",".join(keys_list[i:i+100])
         data = None
+        last_status = 0
+        last_err = ""
         for attempt in range(3):
             try:
                 response = requests.get(url, headers=headers, params={"instrument_key": batch_keys}, timeout=15)
+                last_status = response.status_code
                 if response.status_code == 401:
-                    st.error("Token expire! Naya token dalo.")
+                    st.error("❌ CHECK 3 FAIL: Token expire! Naya token dalo. Status 401")
                     return pd.DataFrame()
                 if response.status_code == 429:
+                    if CHECK_MODE: st.warning("⚠️ Rate Limit 429 - 5 sec ruk raha hu...")
                     time.sleep(5); continue
-                if response.status_code != 200: break
+                if response.status_code != 200:
+                    last_err = response.text[:300]
+                    break
                 data = response.json().get("data", {})
                 break
-            except: time.sleep(2)
+            except Exception as e:
+                last_err = str(e)
+                time.sleep(2)
+        # ===== 🔍 CHECK 3 - API RESPONSE =====
+        if CHECK_MODE and i==0:
+            if data:
+                st.success(f"✅ CHECK 3 PASS: Upstox se data aa gaya! Pehle batch me {len(data)} stocks mile. Status {last_status}")
+            else:
+                st.error(f"❌ CHECK 3 FAIL: Upstox se data nahi aaya! Status {last_status} | Error: {last_err}")
+                st.stop()
         if not data: continue
         for key, info in data.items():
             done += 1
@@ -193,45 +234,58 @@ def get_full_scan(access_token, stock_names):
             sell_pct = round((sell_qty/total_qty)*100,1) if total_qty>0 else 0
             dist_from_high = ((high-ltp)/high)*100
             dist_from_low = ((ltp-low)/low)*100
+            # EMA baad me - pehle basic data save karo
+            results.append({"Stock": stock_name, "_key": key, "LTP": round(ltp,2), "Chg_%": round(change_pct,2), "Range_%": round(range_pct,2), "Volume": int(volume), "Buy_Qty": int(buy_qty), "Sell_Qty": int(sell_qty), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs_ratio, "Top_Buy_Qty": int(top_buy_qty), "Top_Sell_Qty": int(top_sell_qty), "VWAP": round(vwap,2), "VWAP_Diff_%": round(vwap_diff_pct,2), "Above_VWAP": "✅" if ltp>vwap else "❌", "High_Se_Dur_%": round(dist_from_high,2), "Low_Se_Upar_%": round(dist_from_low,2)})
+
+    # ===== FIX: EMA sirf TOP 20 pe - 150 calls nahi =====
+    if results:
+        df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
+        top_keys = set(df_temp["_key"].tolist())
+        final_results = []
+        for r in results:
             ema9=ema21=ema26=0
             ema_status="OFF"
             vol_spike=0
             avg_candle_vol=0
             last_candle_vol=0
-            ema_data = get_ema_data(access_token, key)
-            if ema_data:
-                ema9,ema21,ema26 = ema_data["EMA9"],ema_data["EMA21"],ema_data["EMA26"]
-                avg_candle_vol = ema_data["AvgCandleVol"]
-                last_candle_vol = ema_data["LastCandleVol"]
-                if ema9>ema21>ema26: ema_status="BULLISH"
-                elif ema9<ema21<ema26: ema_status="BEARISH"
-                else: ema_status="MIXED"
-                if ema_data["AvgCandleVol"]>0:
-                    vol_spike = round(ema_data["LastCandleVol"]/ema_data["AvgCandleVol"],2)
-            above_vwap = ltp>vwap
-            if ema_status=="BULLISH" and above_vwap and change_pct>0:
+            if r["_key"] in top_keys:
+                ema_data = get_ema_data(access_token, r["_key"])
+                if ema_data:
+                    ema9,ema21,ema26 = ema_data["EMA9"],ema_data["EMA21"],ema_data["EMA26"]
+                    avg_candle_vol = ema_data["AvgCandleVol"]
+                    last_candle_vol = ema_data["LastCandleVol"]
+                    if ema9>ema21>ema26: ema_status="BULLISH"
+                    elif ema9<ema21<ema26: ema_status="BEARISH"
+                    else: ema_status="MIXED"
+                    if ema_data["AvgCandleVol"]>0:
+                        vol_spike = round(ema_data["LastCandleVol"]/ema_data["AvgCandleVol"],2)
+            above_vwap = r["LTP"]>r["VWAP"]
+            if ema_status=="BULLISH" and above_vwap and r["Chg_%"]>0:
                 signal = "🟢 STRONG BUY"
-            elif ema_status=="BEARISH" and not above_vwap and change_pct<0:
+            elif ema_status=="BEARISH" and not above_vwap and r["Chg_%"]<0:
                 signal = "🔴 STRONG SELL"
-            elif change_pct>0:
+            elif r["Chg_%"]>0:
                 signal = "🟢 UP"
             else:
                 signal = "🔴 DOWN"
             repo_tag = ""
-            if stock_name in REPO_STOCKS:
-                if stock_name in ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK"]:
-                    repo_tag = "BANK FAYDA" if change_pct>0 else "BANK DOWN?"
-                elif stock_name in ["BAJFINANCE","BAJAJFINSV","CHOLAFIN","SHRIRAMFIN","PFC","RECLTD"]:
+            if r["Stock"] in REPO_STOCKS:
+                if r["Stock"] in ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK"]:
+                    repo_tag = "BANK FAYDA" if r["Chg_%"]>0 else "BANK DOWN?"
+                elif r["Stock"] in ["BAJFINANCE","BAJAJFINSV","CHOLAFIN","SHRIRAMFIN","PFC","RECLTD"]:
                     repo_tag = "NBFC FAYDA"
-                elif stock_name in ["DLF","GODREJPROP","OBEROIRLTY"]:
+                elif r["Stock"] in ["DLF","GODREJPROP","OBEROIRLTY"]:
                     repo_tag = "REALTY FAYDA"
-                elif stock_name in ["MARUTI","TATAMOTORS","M&M","HEROMOTOCO"]:
+                elif r["Stock"] in ["MARUTI","TATAMOTORS","M&M","HEROMOTOCO"]:
                     repo_tag = "AUTO FAYDA"
-            results.append({"Stock": stock_name, "Sector": SECTOR_MAP.get(stock_name,"OTHER"), "LTP": round(ltp,2), "Chg_%": round(change_pct,2), "Range_%": round(range_pct,2), "Volume": int(volume), "Avg_Candle_Vol": int(avg_candle_vol), "Last_Candle_Vol": int(last_candle_vol), "Vol_Spike": vol_spike, "Buy_Qty": int(buy_qty), "Sell_Qty": int(sell_qty), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs_ratio, "Top_Buy_Qty": int(top_buy_qty), "Top_Sell_Qty": int(top_sell_qty), "VWAP": round(vwap,2), "VWAP_Diff_%": round(vwap_diff_pct,2), "Above_VWAP": "✅" if above_vwap else "❌", "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "High_Se_Dur_%": round(dist_from_high,2), "Low_Se_Upar_%": round(dist_from_low,2), "Signal": signal, "Repo_Tag": repo_tag})
-    df = pd.DataFrame(results)
-    if not df.empty:
-        df = df.sort_values(by="Chg_%", ascending=False)
-    return df
+            r.update({"Sector": SECTOR_MAP.get(r["Stock"],"OTHER"), "Avg_Candle_Vol": int(avg_candle_vol), "Last_Candle_Vol": int(last_candle_vol), "Vol_Spike": vol_spike, "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "Signal": signal, "Repo_Tag": repo_tag})
+            r.pop("_key", None)
+            final_results.append(r)
+        df = pd.DataFrame(final_results)
+        if not df.empty:
+            df = df.sort_values(by="Chg_%", ascending=False)
+        return df
+    return pd.DataFrame()
 
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath - SERIAL WISE")
 all_syms = [s.replace(".NS","") for s in PRO_LIST]
@@ -245,7 +299,7 @@ if not df_full.empty:
         send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
     st.markdown("---")
     st.subheader("📂 SECTOR WISE - FULL SYSTEM - Serial Wise (Tez wala upar)")
-    sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi 500)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "OTHER"])
+        sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi 500)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "OTHER"])
     if sector_choice == "ALL (Sabhi 500)":
         df_show = df_full
     elif sector_choice == "REPO IMPACT (Naya)":
@@ -267,7 +321,7 @@ if not df_full.empty:
     st.write(f"Total: {len(df_show)} stocks - Serial wise tez se slow tak - EMA + VWAP + Signal + Volume sab hai!")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
 else:
-    st.warning("Data nahi aaya - Token check kar ya Market band hai!")
+    st.warning("Data nahi aaya - Token check kar ya Market band hai! Upar CHECK dekho - kahan FAIL likha hai!")
 
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
