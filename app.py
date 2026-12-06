@@ -425,22 +425,46 @@ if not is_market_open():
 else:
     st.success("Market KHULA Hai | IST: " + ist_str)
 
-col1, col2, col3 = st.columns([2,1,1])
+col1, col2 = st.columns([2,1])
 with col1:
     scan_clicked = st.button(
      "SCAN KARO - " + selected
     )
 with col2:
     all_scan = st.button("ALL SECTOR SCAN")
-with col3:
-    pro_scan = st.button("🔥 PRO TOP-5")
 
-# ===== PRO BUTTON KA KAAM - YAHI PE =====
-if pro_scan:
-    with st.spinner("PRO Scan ho raha hai... 200 stock..."):
-        pro_df = get_pro_top5_scan()
-        st.subheader("🔥 PRO TOP-5 - POORE MARKET SE")
-        st.dataframe(pro_df.head(5), use_container_width=True)
+if AUTO_REFRESH:
+    if not scan_clicked:
+        if not all_scan:
+            if 'auto_started' not in st.session_state:
+                st.session_state.auto_started = True
+                scan_clicked = True
+
+if scan_clicked:
+    is_repo = False
+    if selected == "REPO IMPACT (Naya)":
+        is_repo = True
+    stocks = SECTORS[selected]
+    df_result = get_pro_market_scan(
+     UPSTOX_TOKEN, stocks, is_repo
+    )
+    if not df_result.empty:
+        def color_signal(val):
+            if "STRONG BULLISH" in val:
+                return "background-color: green; color: white"
+            if "STRONG BEARISH" in val:
+                return "background-color: red; color: white"
+            if "BULLISH" in val:
+                return "background-color: #d4edda"
+            if "BEARISH" in val:
+                return "background-color: #f8d7da"
+            return ""
+        st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
+        st.dataframe(df_result.head(5), use_container_width=True)
+        st.write("Top-5 upar dikh raha hai")   
+        st.dataframe(
+         df_result.style.map(
+          color_signal, subset=['Signal']
 
 if AUTO_REFRESH:
     if not scan_clicked:
