@@ -2,6 +2,8 @@ import streamlit as st
 import pandas as pd
 import requests
 import time
+import base64
+import streamlit.components.v1 as components
 from datetime import datetime, time as dtime, timezone, timedelta
 from urllib.parse import quote
 
@@ -9,11 +11,12 @@ IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
 
-st.set_page_config(page_title="TOPU SCANNER - PRO + REPO", layout="wide")
-st.title("🔥 TOPU SCANNER - PRO + REPO IMPACT")
-st.caption(f"Bank Nifty Meter + Repo Impact | IST: {now_ist().strftime('%d %b %Y, %I:%M:%S %p IST')}")
+st.set_page_config(page_title="TOPU SCANNER - FULL FINAL", layout="wide")
+st.title("🔥 TOPU SCANNER - FULL FINAL")
+st.caption(f"Bank Meter + Repo Impact + Telegram + Sound | IST: {now_ist().strftime('%d %b %Y, %I:%M:%S %p IST')}")
 
-UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo (Dashboard Pe)", type="password")
+# ========== SIDEBAR - TOKEN ==========
+UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
 try:
     TELEGRAM_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID = st.secrets.get("TELEGRAM_CHAT_ID", "")
@@ -31,12 +34,60 @@ MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
 st.sidebar.success(f"🕐 IST: {now_ist().strftime('%I:%M:%S %p')} | Repo Rate: 6.0% (RBI 4 Dec)")
 
+# ========== TELEGRAM TEST - WAPAS JOD DIYA ==========
+st.sidebar.markdown("---")
+st.sidebar.subheader("📩 TELEGRAM CHECK")
+if st.sidebar.button("📩 TELEGRAM TEST KARO", use_container_width=True):
+    if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        st.sidebar.error("Pehle Token + Chat ID dalo!")
+    else:
+        try:
+            url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+            r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ TOPU SCANNER - Telegram Connected! Bank Meter + Repo Impact + Sound ON hai!"}, timeout=10)
+            if r.status_code == 200:
+                st.sidebar.success("✅ Telegram aa gaya! Phone check kar!")
+            else:
+                st.sidebar.error(f"Fail: {r.text[:200]}")
+        except Exception as e:
+            st.sidebar.error(f"Error: {e}")
+
+# ========== SOUND SELECTOR - NAYA JOD DIYA ==========
+st.sidebar.markdown("---")
+st.sidebar.subheader("🔊 ALERT SOUND")
+SOUND_CHOICE = st.sidebar.selectbox("Kaunsi Sound bajegi?", ["🔥 TOPU SPECIAL (Mera Unique)", "🚨 SIREN (Police jaisa)", "🔔 BELL (Mandir jaisa)", "📢 BEEP-BEEP (Fast)", "🔕 SOUND OFF"])
+UPLOADED_SOUND = st.sidebar.file_uploader("🎵 Apni Sound lagao (MP3)", type=["mp3", "wav"])
+SOUND_URL = ""
+if UPLOADED_SOUND:
+    audio_bytes = UPLOADED_SOUND.read()
+    b64 = base64.b64encode(audio_bytes).decode()
+    SOUND_URL = f"data:audio/mp3;base64,{b64}"
+    st.sidebar.success("✅ Teri apni Sound lag gayi!")
+
+def play_alert_sound(choice):
+    if SOUND_URL:
+        components.html(f"""<audio autoplay><source src="{SOUND_URL}" type="audio/mp3"></audio>""", height=0)
+        return
+    js_code = ""
+    if choice == "🔥 TOPU SPECIAL (Mera Unique)":
+        js_code = """<script>var ctx = new (window.AudioContext || window.webkitAudioContext)();function beep(f,s,d){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='square';g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+d);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+d);}beep(880,0,0.2);beep(880,0.3,0.2);beep(1320,0.6,0.4);beep(1760,1.0,0.5);</script>"""
+    elif choice == "🚨 SIREN (Police jaisa)":
+        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(400,ctx.currentTime);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+0.5);o.frequency.linearRampToValueAtTime(400,ctx.currentTime+1.0);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+1.5);g.gain.setValueAtTime(0.2,ctx.currentTime);o.start();o.stop(ctx.currentTime+1.6);</script>"""
+    elif choice == "🔔 BELL (Mandir jaisa)":
+        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function bell(f,s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.4,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+1.0);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+1.0);}bell(1046,0);bell(1568,0.1);bell(2093,0.2);</script>"""
+    elif choice == "📢 BEEP-BEEP (Fast)":
+        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function beep(s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=1000;g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+0.15);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+0.15);}beep(0);beep(0.2);beep(0.4);beep(0.6);beep(0.8);</script>"""
+    if js_code:
+        components.html(js_code, height=0)
+
+if st.sidebar.button("🔊 SOUND TEST KARO", use_container_width=True):
+    play_alert_sound(SOUND_CHOICE)
+    st.sidebar.success("Baji? Wahi select rakho!")
+
 if not UPSTOX_TOKEN:
     st.warning("👈 Pehle Left Side me Upstox Token dalo!")
     st.stop()
 
-# ================= NAYA - REPO IMPACT SECTOR =================
-# Ye wale Stock Repo Rate se sabse zyada hilte hai
+# ========== SECTORS ==========
 REPO_SECTOR = {
     "HDFCBANK":"NSE_EQ|INE040A01034", "ICICIBANK":"NSE_EQ|INE090A01021", "AXISBANK":"NSE_EQ|INE238A01034",
     "KOTAKBANK":"NSE_EQ|INE237A01028", "SBIN":"NSE_EQ|INE062A01020", "PNB":"NSE_EQ|INE608A01012",
@@ -46,7 +97,6 @@ REPO_SECTOR = {
     "DLF":"NSE_EQ|INE271C01023", "GODREJPROP":"NSE_EQ|INE484J01027", "OBEROIRLTY":"NSE_EQ|INE093I01010",
     "MARUTI":"NSE_EQ|INE585B01010", "TATAMOTORS":"NSE_EQ|INE155A01022", "M&M":"NSE_EQ|INE101A01026", "HEROMOTOCO":"NSE_EQ|INE472A01039"
 }
-# Bank Nifty Meter ke liye - Sirf 5 Bade Bank
 BANK_METER_STOCKS = {"HDFCBANK":"NSE_EQ|INE040A01034","ICICIBANK":"NSE_EQ|INE090A01021","AXISBANK":"NSE_EQ|INE238A01034","KOTAKBANK":"NSE_EQ|INE237A01028","SBIN":"NSE_EQ|INE062A01020"}
 
 SECTORS = {
@@ -169,7 +219,6 @@ def get_pro_market_scan(access_token, stock_dict, is_repo=False):
                 else: ema_status="MIXED"
                 if ema_data["AvgCandleVol"]>0: vol_spike = round(ema_data["LastCandleVol"]/ema_data["AvgCandleVol"],2)
             above_vwap = ltp>vwap; ema_bull=(ema_status=="BULLISH"); ema_bear=(ema_status=="BEARISH")
-            # REPO IMPACT LOGIC
             repo_tag = ""
             if is_repo:
                 if stock_name in ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK"]:
@@ -194,7 +243,7 @@ def get_pro_market_scan(access_token, stock_dict, is_repo=False):
     if not df.empty: df = df.sort_values(by="Range_%", ascending=False)
     return df
 
-# ================= BANK NIFTY METER - UPAR HI =================
+# ========== BANK NIFTY METER ==========
 st.subheader("🏦 BANK NIFTY METER - Aaj Bank Kaisa Hai?")
 bank_data = get_quotes_simple(UPSTOX_TOKEN, BANK_METER_STOCKS)
 if bank_data:
@@ -214,7 +263,7 @@ if bank_data:
 else:
     st.info("Bank Meter load ho raha hai...")
 
-# ================= SECTOR BUTTONS =================
+# ========== SECTOR BUTTONS ==========
 st.subheader("📊 MARKETS - Sector Chuno")
 if 'selected_sector' not in st.session_state:
     st.session_state.selected_sector = "🔥 REPO IMPACT (Naya)"
@@ -232,52 +281,4 @@ if selected == "🔥 REPO IMPACT (Naya)":
     st.info("💡 Ye Naya hai! Repo Rate 6% ka sabse zyada asar inhi Stock pe hai - Bank ko Fayda, NBFC/Realty/Auto ko Pressure!")
 
 if not is_market_open():
-    st.warning(f"⚠️ Market band hai | IST: {now_ist().strftime('%I:%M:%S %p IST')}")
-else:
-    st.success(f"🟢 Market KHULA Hai | IST: {now_ist().strftime('%I:%M:%S %p IST')}")
-
-tick_placeholder = st.empty()
-tick_placeholder.info(f"⚡ LIVE TICK: {now_ist().strftime('%I:%M:%S %p IST')} | Sector: {selected} | Auto Tick: {'ON' if AUTO_REFRESH else 'OFF'}")
-
-col1, col2 = st.columns([3,1])
-with col1:
-    scan_clicked = st.button(f"🔍 SCAN KARO - {selected}", use_container_width=True)
-with col2:
-    all_scan = st.button("🌐 ALL SECTOR SCAN", use_container_width=True)
-
-if AUTO_REFRESH and not scan_clicked and not all_scan:
-    if 'auto_started' not in st.session_state:
-        st.session_state.auto_started = True
-        scan_clicked = True
-
-if scan_clicked:
-    is_repo = (selected == "🔥 REPO IMPACT (Naya)")
-    stocks_to_scan = SECTORS[selected]
-    df_result = get_pro_market_scan(UPSTOX_TOKEN, stocks_to_scan, is_repo=is_repo)
-    if not df_result.empty:
-        def color_signal(val):
-            if "STRONG BULLISH" in val: return "background-color: green; color: white; font-weight: bold"
-            if "STRONG BEARISH" in val: return "background-color: red; color: white; font-weight: bold"
-            if "BULLISH" in val: return "background-color: #d4edda"
-            if "BEARISH" in val: return "background-color: #f8d7da"
-            return ""
-        st.dataframe(df_result.style.map(color_signal, subset=['Signal']), use_container_width=True, height=600)
-        strong = df_result[df_result["Signal"].str.contains("STRONG BULLISH")]
-        if not strong.empty:
-            st.balloons()
-            st.error(f"🚨 TOPU ALERT! {len(strong)} STRONG BULLISH Mila in {selected}!")
-            for _, r in strong.iterrows():
-                extra = f" | {r.get('Repo Impact','')}" if is_repo else ""
-                st.write(f"🔥 **{r['Stock']}** - {r['Signal']} @ Rs.{r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']}{extra}")
-                send_telegram(f"🚨 STRONG BULLISH: {r['Stock']} ({selected}) @ {r['LTP']} | Range {r['Range_%']}% | EMA {r['EMA']} | Buy/Sell {r['Buy/Sell']}{extra} | Time {now_ist().strftime('%I:%M:%S %p IST')}")
-        else:
-            st.info(f"{selected} me abhi koi STRONG BULLISH nahi hai.")
-        csv = df_result.to_csv(index=False).encode('utf-8')
-        st.download_button("📥 Data Download Karo (CSV)", csv, f"topu_{selected}_{now_ist().strftime('%Y%m%d_%H%M')}.csv", "text/csv")
-    else:
-        st.warning("Abhi koi stock filter ko poora nahi kar raha - Left se Range % kam karke try karo!")
-
-if AUTO_REFRESH:
-    st.success(f"⚡ LIVE TICK-TICK ON | Agla Tick {REFRESH_SEC} Sec me | IST: {now_ist().strftime('%I:%M:%S %p')}")
-    time.sleep(REFRESH_SEC)
-    st.rerun()
+    st.warning(f"⚠️ Market band hai | IST: {now_ist().strftime('%I:%M
