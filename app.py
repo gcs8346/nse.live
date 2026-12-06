@@ -296,31 +296,173 @@ def get_pro_market_scan(access_token, stock_dict, is_repo=False):
         df = df.sort_values(by="Range_%", ascending=False)
     return df
 
-st.subheader("BANK NIFTY METER - Aaj Bank Kaisa Hai?")
-bank_data = get_quotes_simple(UPSTOX_TOKEN, BANK_METER_STOCKS)
+# ===== PART-3 START =====
+# BANK METER
+st.subheader("BANK NIFTY METER")
+bank_data = get_quotes_simple(
+ UPSTOX_TOKEN, BANK_METER
+)
 if bank_data:
-    avg_chg = sum([v["Chg_%"] for v in bank_data.values()]) / len(bank_data)
-    green_count = sum(1 for v in bank_data.values() if v["Chg_%"]>0)
-    avg_str = str(round(avg_chg,2))
-    if avg_chg >= 0.5 and green_count>=4:
-        st.success("BANK STRONG HAI! Avg: +" + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty UP jaane ke 80% Chance!")
-    elif avg_chg <= -0.5 and green_count<=1:
-        st.error("BANK WEAK HAI! Avg: " + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty DOWN jaane ke 80% Chance!")
+    total = 0
+    green = 0
+    for v in bank_data.values():
+        total = total + v["Chg_%"]
+        if v["Chg_%"] > 0:
+            green = green + 1
+    avg = total / len(bank_data)
+    avg_s = str(round(avg,2))
+    if avg >= 0.5 and green >= 4:
+        st.success(
+         "BANK STRONG! Avg +" + avg_s +
+         "% | " + str(green) + "/5 Green"
+        )
+    elif avg <= -0.5 and green <= 1:
+        st.error(
+         "BANK WEAK! Avg " + avg_s +
+         "% | " + str(green) + "/5 Green"
+        )
     else:
-        st.warning("BANK MIXED HAI! Avg: " + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty Sideways rahegi!")
+        st.warning(
+         "BANK MIXED! Avg " + avg_s +
+         "% | " + str(green) + "/5 Green"
+        )
     cols_m = st.columns(5)
-    for idx, (name, vals) in enumerate(bank_data.items()):
-        with cols_m[idx]:
-            st.metric(name, "Rs." + str(vals["LTP"]), str(vals["Chg_%"]) + "%")
+    i = 0
+    for name, vals in bank_data.items():
+        with cols_m[i]:
+            st.metric(
+             name,
+             "Rs." + str(vals["LTP"]),
+             str(vals["Chg_%"]) + "%"
+            )
+        i = i + 1
 else:
-    st.info("Bank Meter load ho raha hai...")
+    st.info("Bank Meter load ho raha...")
 
+# SECTOR BUTTONS
 st.subheader("MARKETS - Sector Chuno")
 if 'selected_sector' not in st.session_state:
     st.session_state.selected_sector = "REPO IMPACT (Naya)"
 cols = st.columns(3)
-for i, sec_name in enumerate(SECTORS.keys()):
+i = 0
+for sec_name in SECTORS.keys():
     with cols[i % 3]:
-        is_active = (sec_name == st.session_state.selected_sector)
+        is_active = False
+        if sec_name == st.session_state.selected_sector:
+            is_active = True
         if is_active:
-        
+            label = "SELECTED " + sec_name
+        else:
+            label = sec_name
+        label = label + " (" + str(len(SECTORS[sec_name])) + ")"
+        if st.button(label, key="sec_" + sec_name):
+            st.session_state.selected_sector = sec_name
+            st.rerun()
+    i = i + 1
+
+selected = st.session_state.selected_sector
+st.info("Abhi Khula Hai: " + selected)
+
+ist_str = now_ist().strftime("%I:%M:%S %p IST")
+if not is_market_open():
+    st.warning("Market band hai | IST: " + ist_str)
+else:
+    st.success("Market KHULA Hai | IST: " + ist_str)
+
+col1, col2 = st.columns([3,1])
+with col1:
+    scan_clicked = st.button(
+     "SCAN KARO - " + selected
+    )
+with col2:
+    all_scan = st.button("ALL SECTOR SCAN")
+
+if AUTO_REFRESH:
+    if not scan_clicked:
+        if not all_scan:
+            if 'auto_started' not in st.session_state:
+                st.session_state.auto_started = True
+                scan_clicked = True
+
+if scan_clicked:
+    is_repo = False
+    if selected == "REPO IMPACT (Naya)":
+        is_repo = True
+    stocks = SECTORS[selected]
+    df_result = get_pro_market_scan(
+     UPSTOX_TOKEN, stocks, is_repo
+    )
+    if not df_result.empty:
+        def color_signal(val):
+            if "STRONG BULLISH" in val:
+                return "background-color: green; color: white"
+            if "STRONG BEARISH" in val:
+                return "background-color: red; color: white"
+            if "BULLISH" in val:
+                return "background-color: #d4edda"
+            if "BEARISH" in val:
+                return "background-color: #f8d7da"
+            return ""
+        st.dataframe(
+         df_result.style.map(
+          color_signal, subset=['Signal']
+         ), use_container_width=True
+        )
+        strong = df_result[
+         df_result["Signal"].str.contains(
+          "STRONG BULLISH"
+         )
+        ]
+        if not strong.empty:
+            st.balloons()
+            play_alert_sound(SOUND_CHOICE)
+            st.error(
+             "TOPU ALERT! " +
+             str(len(strong)) +
+             " STRONG BULLISH in " + selected
+            )
+            for _, r in strong.iterrows():
+                extra = ""
+                if is_repo:
+                    extra = " | " + str(
+                     r.get("Repo Impact","")
+                    )
+                st.write(
+                 "Stock: " + str(r["Stock"]) +
+                 " @ Rs." + str(r["LTP"]) +
+                 " | Range " + str(r["Range_%"]) +
+                 "% | EMA " + str(r["EMA"]) +
+                 extra
+                )
+                t_str = now_ist().strftime(
+                 "%I:%M:%S %p IST"
+                )
+                tele = "STRONG BULLISH: "
+                tele = tele + str(r["Stock"])
+                tele = tele + " @ " + str(r["LTP"])
+                tele = tele + " | Time " + t_str
+                send_telegram(tele)
+        else:
+            st.info(
+             selected +
+             " me koi STRONG BULLISH nahi"
+            )
+        csv = df_result.to_csv(index=False)
+        csv = csv.encode('utf-8')
+        csv_name = "topu_" + selected + ".csv"
+        st.download_button(
+         "Data Download Karo",
+         csv, csv_name, "text/csv"
+        )
+    else:
+        st.warning("Koi stock filter me nahi aaya")
+
+if AUTO_REFRESH:
+    ist2 = now_ist().strftime("%I:%M:%S %p")
+    st.success(
+     "LIVE ON | Agla Tick " +
+     str(REFRESH_SEC) + " Sec | IST: " + ist2
+    )
+    time.sleep(REFRESH_SEC)
+    st.rerun()
+# ===== PART-3 END =====
