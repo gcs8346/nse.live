@@ -12,82 +12,81 @@ def now_ist():
     return datetime.now(IST)
 
 st.set_page_config(page_title="TOPU SCANNER - FULL FINAL", layout="wide")
-st.title("🔥 TOPU SCANNER - FULL FINAL")
-st.caption(f"Bank Meter + Repo Impact + Telegram + Sound | IST: {now_ist().strftime('%d %b %Y, %I:%M:%S %p IST')}")
+st.title("TOPU SCANNER - FULL FINAL")
+ist_now_full = now_ist().strftime("%d %b %Y, %I:%M:%S %p IST")
+st.caption("Bank Meter + Repo Impact + Telegram + Sound | IST: " + ist_now_full)
 
-# ========== SIDEBAR - TOKEN ==========
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
 try:
     TELEGRAM_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID = st.secrets.get("TELEGRAM_CHAT_ID", "")
 except:
-    TELEGRAM_TOKEN = ""; TELEGRAM_CHAT_ID = ""
+    TELEGRAM_TOKEN = ""
+    TELEGRAM_CHAT_ID = ""
 if not TELEGRAM_TOKEN:
     TELEGRAM_TOKEN = st.sidebar.text_input("2. Telegram Bot Token", type="password")
     TELEGRAM_CHAT_ID = st.sidebar.text_input("3. Telegram Chat ID")
 
 ENABLE_TELEGRAM = st.sidebar.checkbox("Telegram Alert ON", value=True)
-AUTO_REFRESH = st.sidebar.checkbox("⚡ Live Tick-Tick ON (Har 5 Sec)", value=True)
+AUTO_REFRESH = st.sidebar.checkbox("Live Tick-Tick ON (Har 5 Sec)", value=True)
 REFRESH_SEC = st.sidebar.slider("Tick Speed (Sec)", 3, 15, 5, 1)
 INTERVAL = st.sidebar.selectbox("EMA Candle Interval", ["1minute", "5minute", "15minute"], index=1)
 MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
-st.sidebar.success(f"🕐 IST: {now_ist().strftime('%I:%M:%S %p')} | Repo Rate: 6.0% (RBI 4 Dec)")
+ist_now_short = now_ist().strftime("%I:%M:%S %p")
+st.sidebar.success("IST: " + ist_now_short + " | Repo Rate: 6.0% (RBI 4 Dec)")
 
-# ========== TELEGRAM TEST - WAPAS JOD DIYA ==========
 st.sidebar.markdown("---")
-st.sidebar.subheader("📩 TELEGRAM CHECK")
-if st.sidebar.button("📩 TELEGRAM TEST KARO", use_container_width=True):
+st.sidebar.subheader("TELEGRAM CHECK")
+if st.sidebar.button("TELEGRAM TEST KARO", use_container_width=True):
     if not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         st.sidebar.error("Pehle Token + Chat ID dalo!")
     else:
         try:
-            url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-            r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "✅ TOPU SCANNER - Telegram Connected! Bank Meter + Repo Impact + Sound ON hai!"}, timeout=10)
+            url = "https://api.telegram.org/bot" + TELEGRAM_TOKEN + "/sendMessage"
+            r = requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": "TOPU SCANNER - Telegram Connected! Bank Meter + Repo Impact + Sound ON hai!"}, timeout=10)
             if r.status_code == 200:
-                st.sidebar.success("✅ Telegram aa gaya! Phone check kar!")
+                st.sidebar.success("Telegram aa gaya! Phone check kar!")
             else:
-                st.sidebar.error(f"Fail: {r.text[:200]}")
+                st.sidebar.error("Fail: " + str(r.text[:200]))
         except Exception as e:
-            st.sidebar.error(f"Error: {e}")
+            st.sidebar.error("Error: " + str(e))
 
-# ========== SOUND SELECTOR - NAYA JOD DIYA ==========
 st.sidebar.markdown("---")
-st.sidebar.subheader("🔊 ALERT SOUND")
-SOUND_CHOICE = st.sidebar.selectbox("Kaunsi Sound bajegi?", ["🔥 TOPU SPECIAL (Mera Unique)", "🚨 SIREN (Police jaisa)", "🔔 BELL (Mandir jaisa)", "📢 BEEP-BEEP (Fast)", "🔕 SOUND OFF"])
-UPLOADED_SOUND = st.sidebar.file_uploader("🎵 Apni Sound lagao (MP3)", type=["mp3", "wav"])
+st.sidebar.subheader("ALERT SOUND")
+SOUND_CHOICE = st.sidebar.selectbox("Kaunsi Sound bajegi?", ["TOPU SPECIAL (Mera Unique)", "SIREN (Police jaisa)", "BELL (Mandir jaisa)", "BEEP-BEEP (Fast)", "SOUND OFF"])
+UPLOADED_SOUND = st.sidebar.file_uploader("Apni Sound lagao (MP3)", type=["mp3", "wav"])
 SOUND_URL = ""
 if UPLOADED_SOUND:
     audio_bytes = UPLOADED_SOUND.read()
     b64 = base64.b64encode(audio_bytes).decode()
-    SOUND_URL = f"data:audio/mp3;base64,{b64}"
-    st.sidebar.success("✅ Teri apni Sound lag gayi!")
+    SOUND_URL = "data:audio/mp3;base64," + b64
+    st.sidebar.success("Teri apni Sound lag gayi!")
 
 def play_alert_sound(choice):
     if SOUND_URL:
-        components.html(f"""<audio autoplay><source src="{SOUND_URL}" type="audio/mp3"></audio>""", height=0)
+        components.html("<audio autoplay><source src=\"" + SOUND_URL + "\" type=\"audio/mp3\"></audio>", height=0)
         return
     js_code = ""
-    if choice == "🔥 TOPU SPECIAL (Mera Unique)":
-        js_code = """<script>var ctx = new (window.AudioContext || window.webkitAudioContext)();function beep(f,s,d){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='square';g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+d);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+d);}beep(880,0,0.2);beep(880,0.3,0.2);beep(1320,0.6,0.4);beep(1760,1.0,0.5);</script>"""
-    elif choice == "🚨 SIREN (Police jaisa)":
-        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(400,ctx.currentTime);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+0.5);o.frequency.linearRampToValueAtTime(400,ctx.currentTime+1.0);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+1.5);g.gain.setValueAtTime(0.2,ctx.currentTime);o.start();o.stop(ctx.currentTime+1.6);</script>"""
-    elif choice == "🔔 BELL (Mandir jaisa)":
-        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function bell(f,s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.4,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+1.0);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+1.0);}bell(1046,0);bell(1568,0.1);bell(2093,0.2);</script>"""
-    elif choice == "📢 BEEP-BEEP (Fast)":
-        js_code = """<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function beep(s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=1000;g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+0.15);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+0.15);}beep(0);beep(0.2);beep(0.4);beep(0.6);beep(0.8);</script>"""
+    if choice == "TOPU SPECIAL (Mera Unique)":
+        js_code = "<script>var ctx = new (window.AudioContext || window.webkitAudioContext)();function beep(f,s,d){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='square';g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+d);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+d);}beep(880,0,0.2);beep(880,0.3,0.2);beep(1320,0.6,0.4);beep(1760,1.0,0.5);</script>"
+    elif choice == "SIREN (Police jaisa)":
+        js_code = "<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sawtooth';o.frequency.setValueAtTime(400,ctx.currentTime);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+0.5);o.frequency.linearRampToValueAtTime(400,ctx.currentTime+1.0);o.frequency.linearRampToValueAtTime(1200,ctx.currentTime+1.5);g.gain.setValueAtTime(0.2,ctx.currentTime);o.start();o.stop(ctx.currentTime+1.6);</script>"
+    elif choice == "BELL (Mandir jaisa)":
+        js_code = "<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function bell(f,s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(0.4,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+1.0);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+1.0);}bell(1046,0);bell(1568,0.1);bell(2093,0.2);</script>"
+    elif choice == "BEEP-BEEP (Fast)":
+        js_code = "<script>var ctx=new (window.AudioContext||window.webkitAudioContext)();function beep(s){var o=ctx.createOscillator();var g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=1000;g.gain.setValueAtTime(0.3,ctx.currentTime+s);g.gain.exponentialRampToValueAtTime(0.01,ctx.currentTime+s+0.15);o.start(ctx.currentTime+s);o.stop(ctx.currentTime+s+0.15);}beep(0);beep(0.2);beep(0.4);beep(0.6);beep(0.8);</script>"
     if js_code:
         components.html(js_code, height=0)
 
-if st.sidebar.button("🔊 SOUND TEST KARO", use_container_width=True):
+if st.sidebar.button("SOUND TEST KARO", use_container_width=True):
     play_alert_sound(SOUND_CHOICE)
     st.sidebar.success("Baji? Wahi select rakho!")
 
 if not UPSTOX_TOKEN:
-    st.warning("👈 Pehle Left Side me Upstox Token dalo!")
+    st.warning("Pehle Left Side me Upstox Token dalo!")
     st.stop()
 
-# ========== SECTORS ==========
 REPO_SECTOR = {
     "HDFCBANK":"NSE_EQ|INE040A01034", "ICICIBANK":"NSE_EQ|INE090A01021", "AXISBANK":"NSE_EQ|INE238A01034",
     "KOTAKBANK":"NSE_EQ|INE237A01028", "SBIN":"NSE_EQ|INE062A01020", "PNB":"NSE_EQ|INE608A01012",
@@ -100,7 +99,7 @@ REPO_SECTOR = {
 BANK_METER_STOCKS = {"HDFCBANK":"NSE_EQ|INE040A01034","ICICIBANK":"NSE_EQ|INE090A01021","AXISBANK":"NSE_EQ|INE238A01034","KOTAKBANK":"NSE_EQ|INE237A01028","SBIN":"NSE_EQ|INE062A01020"}
 
 SECTORS = {
-    "🔥 REPO IMPACT (Naya)": REPO_SECTOR,
+    "REPO IMPACT (Naya)": REPO_SECTOR,
     "PSU BANK": {"SBIN":"NSE_EQ|INE062A01020","PNB":"NSE_EQ|INE608A01012","BANKBARODA":"NSE_EQ|INE028A01039","CANBK":"NSE_EQ|INE476A01014","UNIONBANK":"NSE_EQ|INE692A01016","IOB":"NSE_EQ|INE565A01029","UCOBANK":"NSE_EQ|INE691A01018","MAHABANK":"NSE_EQ|INE457A01016","CENTRALBK":"NSE_EQ|INE483A01010","PSB":"NSE_EQ|INE608A01012"},
     "PRIVATE BANK": {"HDFCBANK":"NSE_EQ|INE040A01034","ICICIBANK":"NSE_EQ|INE090A01021","AXISBANK":"NSE_EQ|INE238A01034","KOTAKBANK":"NSE_EQ|INE237A01028","INDUSINDBK":"NSE_EQ|INE095A01012","FEDERALBNK":"NSE_EQ|INE171A01029","IDFCFIRSTB":"NSE_EQ|INE092T01019","BANDHANBNK":"NSE_EQ|INE545U01014","YESBANK":"NSE_EQ|INE528G01027","RBLBANK":"NSE_EQ|INE976G01028"},
     "FINANCE / NBFC": {"BAJFINANCE":"NSE_EQ|INE296A01024","BAJAJFINSV":"NSE_EQ|INE918I01026","CHOLAFIN":"NSE_EQ|INE121A01024","M&MFIN":"NSE_EQ|INE774D01024","SHRIRAMFIN":"NSE_EQ|INE721A01013","PFC":"NSE_EQ|INE134E01011","RECLTD":"NSE_EQ|INE020B01018","LICHSGFIN":"NSE_EQ|INE115A01026"},
@@ -116,30 +115,36 @@ SECTORS = {
 
 def is_market_open():
     now = now_ist()
-    if now.weekday() >= 5: return False
+    if now.weekday() >= 5:
+        return False
     return dtime(9,15) <= now.time() <= dtime(15,30)
 
 def send_telegram(msg):
-    if not ENABLE_TELEGRAM or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID: return
+    if not ENABLE_TELEGRAM or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
+        return
     try:
-        url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
+        url = "https://api.telegram.org/bot" + TELEGRAM_TOKEN + "/sendMessage"
         requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": msg, "disable_notification": False}, timeout=10)
-    except: pass
+    except:
+        pass
 
 _ema_cache = {}
 def get_ema_data(access_token, instrument_key):
     now_ts = time.time()
     if instrument_key in _ema_cache:
         ct, cd = _ema_cache[instrument_key]
-        if now_ts - ct < 60: return cd
+        if now_ts - ct < 60:
+            return cd
     encoded_key = quote(instrument_key, safe="")
-    url = f"https://api.upstox.com/v2/historical-candle/intraday/{encoded_key}/{INTERVAL}"
-    headers = {"Accept": "application/json", "Authorization": f"Bearer {access_token}"}
+    url = "https://api.upstox.com/v2/historical-candle/intraday/" + encoded_key + "/" + INTERVAL
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + access_token}
     try:
         resp = requests.get(url, headers=headers, timeout=15)
-        if resp.status_code != 200: return None
+        if resp.status_code != 200:
+            return None
         candles = resp.json().get("data", {}).get("candles", [])
-        if len(candles) < 10: return None
+        if len(candles) < 10:
+            return None
         candles = sorted(candles, key=lambda x: x[0])
         df = pd.DataFrame(candles, columns=["time","open","high","low","close","volume","oi"])
         df["ema9"] = df["close"].ewm(span=9, adjust=False, min_periods=1).mean()
@@ -150,11 +155,12 @@ def get_ema_data(access_token, instrument_key):
         result = {"EMA9": round(float(last["ema9"]),2), "EMA21": round(float(last["ema21"]),2), "EMA26": round(float(last["ema26"]),2), "AvgCandleVol": round(float(avg_vol),0), "LastCandleVol": int(last["volume"])}
         _ema_cache[instrument_key] = (now_ts, result)
         return result
-    except: return None
+    except:
+        return None
 
 def get_quotes_simple(access_token, stock_dict):
     url = "https://api.upstox.com/v2/market-quote/quotes"
-    headers = {"Accept": "application/json", "Authorization": f"Bearer {access_token}"}
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + access_token}
     keys_list = list(stock_dict.values())
     key_to_name = {v:k for k,v in stock_dict.items()}
     out = {}
@@ -162,25 +168,30 @@ def get_quotes_simple(access_token, stock_dict):
         batch_keys = ",".join(keys_list[i:i+500])
         try:
             response = requests.get(url, headers=headers, params={"instrument_key": batch_keys}, timeout=15)
-            if response.status_code != 200: continue
+            if response.status_code != 200:
+                continue
             data = response.json().get("data", {})
             for key, info in data.items():
                 stock_name = key_to_name.get(key, key)
-                ohlc = info.get("ohlc", {}); ltp = info.get("last_price",0) or 0
+                ohlc = info.get("ohlc", {})
+                ltp = info.get("last_price",0) or 0
                 prev_close = ohlc.get("close",0) or 0
                 if prev_close>0:
-                    out[stock_name] = {"LTP": round(ltp,2), "Chg_%": round(((ltp-prev_close)/prev_close)*100,2)}
-        except: pass
+                    chg = round(((ltp-prev_close)/prev_close)*100,2)
+                    out[stock_name] = {"LTP": round(ltp,2), "Chg_%": chg}
+        except:
+            pass
     return out
 
 def get_pro_market_scan(access_token, stock_dict, is_repo=False):
     url = "https://api.upstox.com/v2/market-quote/quotes"
-    headers = {"Accept": "application/json", "Authorization": f"Bearer {access_token}"}
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + access_token}
     keys_list = list(stock_dict.values())
     key_to_name = {v:k for k,v in stock_dict.items()}
     results = []
     progress = st.progress(0)
-    total = len(keys_list); done = 0
+    total = len(keys_list)
+    done = 0
     for i in range(0, len(keys_list), 500):
         batch_keys = ",".join(keys_list[i:i+500])
         data = None
@@ -188,97 +199,128 @@ def get_pro_market_scan(access_token, stock_dict, is_repo=False):
             try:
                 response = requests.get(url, headers=headers, params={"instrument_key": batch_keys}, timeout=15)
                 if response.status_code == 401:
-                    st.error("❌ Token expire! Naya token Dashboard pe dalo."); return pd.DataFrame()
+                    st.error("Token expire! Naya token Dashboard pe dalo.")
+                    return pd.DataFrame()
                 if response.status_code == 429:
-                    time.sleep(5); continue
-                if response.status_code != 200: break
-                data = response.json().get("data", {}); break
-            except: time.sleep(2)
-        if not data: continue
+                    time.sleep(5)
+                    continue
+                if response.status_code != 200:
+                    break
+                data = response.json().get("data", {})
+                break
+            except:
+                time.sleep(2)
+        if not data:
+            continue
         for key, info in data.items():
-            done += 1; progress.progress(done/total)
+            done += 1
+            progress.progress(done/total)
             stock_name = key_to_name.get(key, info.get("symbol", key))
-            ohlc = info.get("ohlc", {}); ltp = info.get("last_price",0) or 0
+            ohlc = info.get("ohlc", {})
+            ltp = info.get("last_price",0) or 0
             prev_close = ohlc.get("close",0) or 0
-            high = ohlc.get("high",0) or 0; low = ohlc.get("low",0) or 0
-            vwap = info.get("average_price",0) or 0; volume = info.get("volume",0) or 0
-            buy_qty = info.get("total_buy_quantity",0) or 0; sell_qty = info.get("total_sell_quantity",0) or 0
-            if prev_close<=0 or low<=0 or high<=0 or volume < MIN_VOLUME: continue
+            high = ohlc.get("high",0) or 0
+            low = ohlc.get("low",0) or 0
+            vwap = info.get("average_price",0) or 0
+            volume = info.get("volume",0) or 0
+            buy_qty = info.get("total_buy_quantity",0) or 0
+            sell_qty = info.get("total_sell_quantity",0) or 0
+            if prev_close<=0 or low<=0 or high<=0 or volume < MIN_VOLUME:
+                continue
             change_pct = ((ltp-prev_close)/prev_close)*100
             range_pct = ((high-low)/low)*100
-            if range_pct < MIN_RANGE_PCT: continue
+            if range_pct < MIN_RANGE_PCT:
+                continue
             vwap_diff_pct = ((ltp-vwap)/vwap)*100 if vwap>0 else 0
             bs_ratio = round(buy_qty/sell_qty,2) if sell_qty>0 else 99.99
             dist_from_high = ((high-ltp)/high)*100
-            ema9=ema21=ema26=0; ema_status="OFF"; vol_spike=0
+            ema9=ema21=ema26=0
+            ema_status="OFF"
+            vol_spike=0
             ema_data = get_ema_data(access_token, key)
             if ema_data:
                 ema9,ema21,ema26 = ema_data["EMA9"],ema_data["EMA21"],ema_data["EMA26"]
-                if ema9>ema21>ema26: ema_status="BULLISH"
-                elif ema9<ema21<ema26: ema_status="BEARISH"
-                else: ema_status="MIXED"
-                if ema_data["AvgCandleVol"]>0: vol_spike = round(ema_data["LastCandleVol"]/ema_data["AvgCandleVol"],2)
-            above_vwap = ltp>vwap; ema_bull=(ema_status=="BULLISH"); ema_bear=(ema_status=="BEARISH")
+                if ema9>ema21>ema26:
+                    ema_status="BULLISH"
+                elif ema9<ema21<ema26:
+                    ema_status="BEARISH"
+                else:
+                    ema_status="MIXED"
+                if ema_data["AvgCandleVol"]>0:
+                    vol_spike = round(ema_data["LastCandleVol"]/ema_data["AvgCandleVol"],2)
+            above_vwap = ltp>vwap
+            ema_bull=(ema_status=="BULLISH")
+            ema_bear=(ema_status=="BEARISH")
             repo_tag = ""
             if is_repo:
                 if stock_name in ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK"]:
-                    repo_tag = "🟢 BANK FAYDA - Rate badha, Profit badhega" if change_pct>0 else "🔴 BANK - Rate badha phir bhi down?"
+                    if change_pct>0:
+                        repo_tag = "BANK FAYDA - Rate badha, Profit badhega"
+                    else:
+                        repo_tag = "BANK - Rate badha phir bhi down?"
                 elif stock_name in ["BAJFINANCE","BAJAJFINSV","CHOLAFIN","SHRIRAMFIN","M&MFIN","PFC","RECLTD"]:
-                    repo_tag = "🟡 NBFC PRESSURE - Loan mehenga" if change_pct<0 else "🟢 NBFC - Pressure ke baad bhi up!"
+                    if change_pct<0:
+                        repo_tag = "NBFC PRESSURE - Loan mehenga"
+                    else:
+                        repo_tag = "NBFC - Pressure ke baad bhi up!"
                 elif stock_name in ["DLF","GODREJPROP","OBEROIRLTY"]:
-                    repo_tag = "🟡 REALTY PRESSURE - EMI mehenga" if change_pct<0 else "🟢 REALTY - Pressure me bhi up!"
+                    if change_pct<0:
+                        repo_tag = "REALTY PRESSURE - EMI mehenga"
+                    else:
+                        repo_tag = "REALTY - Pressure me bhi up!"
                 elif stock_name in ["MARUTI","TATAMOTORS","M&M","HEROMOTOCO"]:
-                    repo_tag = "🟡 AUTO PRESSURE - Car Loan mehenga" if change_pct<0 else "🟢 AUTO - Pressure me bhi up!"
-            if above_vwap and ema_bull and bs_ratio>=1.2 and dist_from_high<=0.5: signal="STRONG BULLISH (Breakout)"
-            elif above_vwap and ema_bull: signal="BULLISH (EMA Aligned)"
-            elif (not above_vwap) and ema_bear and bs_ratio<=0.8: signal="STRONG BEARISH"
-            elif (not above_vwap) and ema_bear: signal="BEARISH (EMA Aligned)"
-            elif above_vwap: signal="Bullish (VWAP Only)"
-            elif ema_bull: signal="Bullish (EMA Only)"
-            else: signal="Bearish"
+                    if change_pct<0:
+                        repo_tag = "AUTO PRESSURE - Car Loan mehenga"
+                    else:
+                        repo_tag = "AUTO - Pressure me bhi up!"
+            if above_vwap and ema_bull and bs_ratio>=1.2 and dist_from_high<=0.5:
+                signal="STRONG BULLISH (Breakout)"
+            elif above_vwap and ema_bull:
+                signal="BULLISH (EMA Aligned)"
+            elif (not above_vwap) and ema_bear and bs_ratio<=0.8:
+                signal="STRONG BEARISH"
+            elif (not above_vwap) and ema_bear:
+                signal="BEARISH (EMA Aligned)"
+            elif above_vwap:
+                signal="Bullish (VWAP Only)"
+            elif ema_bull:
+                signal="Bullish (EMA Only)"
+            else:
+                signal="Bearish"
             row = {"Stock":stock_name,"LTP":round(ltp,2),"Chg_%":round(change_pct,2),"Range_%":round(range_pct,2),"VWAP_Diff_%":round(vwap_diff_pct,2),"EMA9":ema9,"EMA21":ema21,"EMA26":ema26,"EMA":ema_status,"Buy/Sell":bs_ratio,"From_High_%":round(dist_from_high,2),"VolSpike":vol_spike,"Volume":volume,"Signal":signal}
-            if is_repo: row["Repo Impact"] = repo_tag
+            if is_repo:
+                row["Repo Impact"] = repo_tag
             results.append(row)
     df = pd.DataFrame(results)
-    if not df.empty: df = df.sort_values(by="Range_%", ascending=False)
+    if not df.empty:
+        df = df.sort_values(by="Range_%", ascending=False)
     return df
 
-# ========== BANK NIFTY METER ==========
-st.subheader("🏦 BANK NIFTY METER - Aaj Bank Kaisa Hai?")
+st.subheader("BANK NIFTY METER - Aaj Bank Kaisa Hai?")
 bank_data = get_quotes_simple(UPSTOX_TOKEN, BANK_METER_STOCKS)
 if bank_data:
     avg_chg = sum([v["Chg_%"] for v in bank_data.values()]) / len(bank_data)
     green_count = sum(1 for v in bank_data.values() if v["Chg_%"]>0)
+    avg_str = str(round(avg_chg,2))
     if avg_chg >= 0.5 and green_count>=4:
-        st.success(f"🟢 BANK STRONG HAI! Avg: +{avg_chg:.2f}% | {green_count}/5 Bank Green | Nifty UP jaane ke 80% Chance!")
+        st.success("BANK STRONG HAI! Avg: +" + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty UP jaane ke 80% Chance!")
     elif avg_chg <= -0.5 and green_count<=1:
-        st.error(f"🔴 BANK WEAK HAI! Avg: {avg_chg:.2f}% | {green_count}/5 Bank Green | Nifty DOWN jaane ke 80% Chance! Aaj Buy me sambhal ke!")
+        st.error("BANK WEAK HAI! Avg: " + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty DOWN jaane ke 80% Chance!")
     else:
-        st.warning(f"🟡 BANK MIXED HAI! Avg: {avg_chg:.2f}% | {green_count}/5 Bank Green | Nifty Sideways rahegi, Bada Trade mat lo!")
+        st.warning("BANK MIXED HAI! Avg: " + avg_str + "% | " + str(green_count) + "/5 Bank Green | Nifty Sideways rahegi!")
     cols_m = st.columns(5)
     for idx, (name, vals) in enumerate(bank_data.items()):
         with cols_m[idx]:
-            color = "🟢" if vals["Chg_%"]>0 else "🔴"
-            st.metric(f"{color} {name}", f"Rs.{vals['LTP']}", f"{vals['Chg_%']}%")
+            st.metric(name, "Rs." + str(vals["LTP"]), str(vals["Chg_%"]) + "%")
 else:
     st.info("Bank Meter load ho raha hai...")
 
-# ========== SECTOR BUTTONS ==========
-st.subheader("📊 MARKETS - Sector Chuno")
+st.subheader("MARKETS - Sector Chuno")
 if 'selected_sector' not in st.session_state:
-    st.session_state.selected_sector = "🔥 REPO IMPACT (Naya)"
+    st.session_state.selected_sector = "REPO IMPACT (Naya)"
 cols = st.columns(3)
 for i, sec_name in enumerate(SECTORS.keys()):
     with cols[i % 3]:
         is_active = (sec_name == st.session_state.selected_sector)
-        label = f"✅ {sec_name} ({len(SECTORS[sec_name])})" if is_active else f"📁 {sec_name} ({len(SECTORS[sec_name])})"
-        if st.button(label, key=f"sec_{sec_name}", use_container_width=True):
-            st.session_state.selected_sector = sec_name
-            st.rerun()
-selected = st.session_state.selected_sector
-st.info(f"👉 Abhi Khula Hai: **{selected}**")
-if selected == "🔥 REPO IMPACT (Naya)":
-    st.info("💡 Ye Naya hai! Repo Rate 6% ka sabse zyada asar inhi Stock pe hai - Bank ko Fayda, NBFC/Realty/Auto ko Pressure!")
-
-if not is_market_open():
-    st.warning(f"⚠️ Market band hai | IST: {now_ist().strftime('%I:%M
+        if is_active:
+        
