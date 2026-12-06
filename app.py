@@ -411,14 +411,14 @@ if scan_clicked:
             if "BEARISH" in val:
                 return "background-color: #f8d7da"
             return ""
+        st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
+        st.dataframe(df_result.head(5), use_container_width=True)
+        st.write("Top-5 upar dikh raha hai")   
         st.dataframe(
          df_result.style.map(
           color_signal, subset=['Signal']
          ), use_container_width=True
         )
-        st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
-        st.dataframe(df_result.head(5), use_container_width=True)
-        st.write("Top-5 upar dikh raha hai")
         strong = df_result[
          df_result["Signal"].str.contains(
           "STRONG BULLISH"
