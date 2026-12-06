@@ -419,7 +419,7 @@ if scan_clicked:
         # ===== TOP-5 JODO =====
         st.subheader("TOP 5 - AAJ KE MAIN STOCKS")
         top5 = df_result.head(5)
-        for idx, r in top5.iterrows():
+    for idx, r in top5.iterrows():
         st.success(
         str(idx+1) + ". " + str(r["Stock"]) +
         " @ Rs." + str(r["LTP"]) +
