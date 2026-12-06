@@ -465,7 +465,8 @@ if scan_clicked:
         st.dataframe(
          df_result.style.map(
           color_signal, subset=['Signal']
-
+        )
+       ) 
 if AUTO_REFRESH:
     if not scan_clicked:
         if not all_scan:
