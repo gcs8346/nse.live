@@ -234,9 +234,7 @@ if not df_full.empty:
     if sector_choice == "BANK":
         st.markdown("### 🏦 BANK METER")
         bank_df = df_full[df_full["Stock"].isin(BANK_METER_STOCKS)].sort_values(by="Chg_%", ascending=False)
-            if sector_choice == "BANK":
-        st.markdown("### 🏦 BANK METER")
-        bank_df = df_full[df_full["Stock"].isin(BANK_METER_STOCKS)].sort_values(by="Chg_%", ascending=False)
+        
         if not bank_df.empty:
             avg = bank_df["Chg_%"].mean()
             c1, c2, c3 = st.columns(3)
