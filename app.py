@@ -36,7 +36,6 @@ MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
 st.sidebar.success("IST: " + now_ist().strftime("%I:%M:%S %p") + " | Repo Rate: 6.0% (RBI 4 Dec)")
 
-# ===== 🔍 CHECK PANEL - NAYA =====
 st.sidebar.markdown("---")
 st.sidebar.subheader("🔍 CODE CHECK")
 CHECK_MODE = st.sidebar.checkbox("CHECK ON Karo (Problem dikhega)", value=True)
@@ -87,7 +86,6 @@ if not UPSTOX_TOKEN:
     st.warning("Pehle Left Side me Upstox Token dalo!")
     st.stop()
 
-# ===== EK HI 500 LIST =====
 PRO_LIST = ["RELIANCE.NS","TCS.NS","HDFCBANK.NS","INFY.NS","ICICIBANK.NS","SBIN.NS","BHARTIARTL.NS","ITC.NS","LT.NS","HINDUNILVR.NS","AXISBANK.NS","KOTAKBANK.NS","BAJFINANCE.NS","ASIANPAINT.NS","MARUTI.NS","TITAN.NS","SUNPHARMA.NS","TATAMOTORS.NS","TATASTEEL.NS","JSWSTEEL.NS","HINDALCO.NS","COALINDIA.NS","NTPC.NS","POWERGRID.NS","ONGC.NS","BPCL.NS","IOC.NS","ADANIENT.NS","ADANIPORTS.NS","ULTRACEMCO.NS","GRASIM.NS","HDFCLIFE.NS","SBILIFE.NS","BAJAJFINSV.NS","BAJAJ-AUTO.NS","EICHERMOT.NS","HEROMOTOCO.NS","M&M.NS","TVSMOTOR.NS","ASHOKLEY.NS","DRREDDY.NS","CIPLA.NS","DIVISLAB.NS","APOLLOHOSP.NS","LUPIN.NS","ZYDUSLIFE.NS","TORNTPHARM.NS","AUROPHARMA.NS","ALKEM.NS","IPCALAB.NS","WIPRO.NS","HCLTECH.NS","TECHM.NS","LTIM.NS","PERSISTENT.NS","COFORGE.NS","MPHASIS.NS","TATACONSUM.NS","NESTLEIND.NS","BRITANNIA.NS","DABUR.NS","GODREJCP.NS","MARICO.NS","COLPAL.NS","UBL.NS","PIDILITIND.NS","BERGEPAINT.NS","HAVELLS.NS","VOLTAS.NS","DIXON.NS","AMBUJACEM.NS","SHREECEM.NS","ACC.NS","DLF.NS","GODREJPROP.NS","OBEROIRLTY.NS","PRESTIGE.NS","PHOENIXLTD.NS","INDUSINDBK.NS","FEDERALBNK.NS","PNB.NS","BANKBARODA.NS","CANBK.NS","UNIONBANK.NS","IDFCFIRSTB.NS","AUBANK.NS","SHRIRAMFIN.NS","CHOLAFIN.NS","MUTHOOTFIN.NS","PFC.NS","RECLTD.NS","IRFC.NS","HAL.NS","BEL.NS","BDL.NS","MAZAGON.NS","COCHINSHIP.NS","RVNL.NS","IRCON.NS","NBCC.NS","NHPC.NS","SJVN.NS","TATAPOWER.NS","ADANIGREEN.NS","ADANIENSOL.NS","TORNTPOWER.NS","JSWENERGY.NS","GAIL.NS","PETRONET.NS","IGL.NS","JINDALSTEL.NS","SAIL.NS","NMDC.NS","VEDL.NS","HINDCOPPER.NS","NATIONALUM.NS","TATAELXSI.NS","KPITTECH.NS","TATACOMM.NS","JIOFIN.NS","ZOMATO.NS","PAYTM.NS","NYKAA.NS","DMART.NS","TRENT.NS","VBL.NS","JUBLFOOD.NS","DEVYANI.NS","TITAGARH.NS","CGPOWER.NS","SUZLON.NS","INOXWIND.NS","TATATECH.NS","IDEA.NS","CONCOR.NS","IRCTC.NS","BEML.NS","KPIL.NS","KALYANKJIL.NS"]
 
 SECTOR_MAP = {"HDFCBANK":"BANK","ICICIBANK":"BANK","AXISBANK":"BANK","KOTAKBANK":"BANK","SBIN":"BANK","PNB":"BANK","BANKBARODA":"BANK","CANBK":"BANK","UNIONBANK":"BANK","INDUSINDBK":"BANK","FEDERALBNK":"BANK","IDFCFIRSTB":"BANK","AUBANK":"BANK","BAJFINANCE":"FINANCE","BAJAJFINSV":"FINANCE","CHOLAFIN":"FINANCE","SHRIRAMFIN":"FINANCE","MUTHOOTFIN":"FINANCE","PFC":"FINANCE","RECLTD":"FINANCE","JIOFIN":"FINANCE","MARUTI":"AUTO","TATAMOTORS":"AUTO","M&M":"AUTO","BAJAJ-AUTO":"AUTO","EICHERMOT":"AUTO","HEROMOTOCO":"AUTO","TVSMOTOR":"AUTO","ASHOKLEY":"AUTO","TCS":"IT","INFY":"IT","HCLTECH":"IT","WIPRO":"IT","TECHM":"IT","LTIM":"IT","PERSISTENT":"IT","COFORGE":"IT","MPHASIS":"IT","TATAELXSI":"IT","KPITTECH":"IT","SUNPHARMA":"PHARMA","CIPLA":"PHARMA","DRREDDY":"PHARMA","DIVISLAB":"PHARMA","LUPIN":"PHARMA","AUROPHARMA":"PHARMA","ZYDUSLIFE":"PHARMA","ALKEM":"PHARMA","TORNTPHARM":"PHARMA","IPCALAB":"PHARMA","RELIANCE":"ENERGY","NTPC":"ENERGY","ONGC":"ENERGY","POWERGRID":"ENERGY","BPCL":"ENERGY","IOC":"ENERGY","GAIL":"ENERGY","TATAPOWER":"ENERGY","ADANIGREEN":"ENERGY","JSWENERGY":"ENERGY","TATASTEEL":"METAL","JSWSTEEL":"METAL","HINDALCO":"METAL","VEDL":"METAL","SAIL":"METAL","JINDALSTEL":"METAL","NMDC":"METAL","HAL":"DEFENCE","BEL":"DEFENCE","BDL":"DEFENCE","MAZAGON":"DEFENCE","COCHINSHIP":"DEFENCE","TITAN":"FMCG","HINDUNILVR":"FMCG","ITC":"FMCG","NESTLEIND":"FMCG","BRITANNIA":"FMCG","DABUR":"FMCG","TATACONSUM":"FMCG","DMART":"FMCG","TRENT":"FMCG","VBL":"FMCG","DLF":"REALTY","GODREJPROP":"REALTY","OBEROIRLTY":"REALTY","PRESTIGE":"REALTY","HDFCLIFE":"INSURANCE","SBILIFE":"INSURANCE"}
@@ -123,12 +121,11 @@ def get_ema_data(access_token, instrument_key):
         df["ema26"] = df["close"].ewm(span=26, adjust=False, min_periods=1).mean()
         last = df.iloc[-1]
         avg_vol = df["volume"].mean() if len(df)>0 else 0
-        result = {"EMA9": round(float(last["ema9"]),2), "EMA21": round(float(last["ema21"]),2), "EMA26": round(float(last["ema26"]),2), "AvgCandleVol": round(float(avg_vol),0), "LastCandleVol": int(last["volume"])}
+        result = {"EMA9": round(float(last["ema9"]),2), "EMA21": round(float(last["ema21"]), "EMA26": round(float(last["ema26"]),2), "AvgCandleVol": round(float(avg_vol),0), "LastCandleVol": int(last["volume"])}
         _ema_cache[instrument_key] = (now_ts, result)
         return result
     except: return None
-
-@st.cache_data(ttl=3600)
+        @st.cache_data(ttl=3600)
 def get_all_instruments():
     try:
         url = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
@@ -137,15 +134,23 @@ def get_all_instruments():
         j = json.loads(data)
         m = {}
         for x in j:
-            if x.get("exchange")=="NSE_EQ" and x.get("tradingsymbol"):
-                m[x["tradingsymbol"]] = x["instrument_key"]
+            ex = str(x.get("exchange","")).upper()
+            seg = str(x.get("segment","")).upper()
+            itype = str(x.get("instrument_type","")).upper()
+            sym = x.get("tradingsymbol")
+            if not sym: continue
+            if ex == "NSE" and (seg == "NSE_EQ" or itype == "EQ" or seg == ""):
+                m[sym] = x["instrument_key"]
+        if len(m) == 0:
+            for x in j:
+                if x.get("tradingsymbol") and x.get("instrument_key"):
+                    m[x["tradingsymbol"]] = x["instrument_key"]
         return m
     except Exception as e:
         return {"__ERROR__": str(e)}
 
 ALL_MAP = get_all_instruments()
 
-# ===== 🔍 CHECK 1 - INSTRUMENT MAP =====
 if CHECK_MODE:
     if "__ERROR__" in ALL_MAP:
         st.error("❌ CHECK 1 FAIL: Instrument List nahi aayi - Error: " + ALL_MAP["__ERROR__"])
@@ -159,8 +164,6 @@ def get_full_scan(access_token, stock_names):
     results = []
     keys_list = [ALL_MAP[s] for s in stock_names if s in ALL_MAP]
     rev = {v:k for k,v in ALL_MAP.items() if k != "__ERROR__"}
-
-    # ===== 🔍 CHECK 2 - KEYS =====
     if CHECK_MODE:
         st.info(f"🔍 CHECK 2: Teri List me {len(stock_names)} stocks | Map me mile {len(keys_list)} | Missing {len(stock_names)-len(keys_list)}")
         missing = [s for s in stock_names if s not in ALL_MAP]
@@ -169,11 +172,9 @@ def get_full_scan(access_token, stock_names):
         if len(keys_list)==0:
             st.error("❌ CHECK 2 FAIL: Koi bhi key nahi mili - ALL_MAP khali hai!")
             return pd.DataFrame()
-
     progress = st.progress(0)
     total = len(keys_list)
     done = 0
-    # FIX: 500 -> 100 BATCH
     for i in range(0, len(keys_list), 100):
         batch_keys = ",".join(keys_list[i:i+100])
         data = None
@@ -197,7 +198,6 @@ def get_full_scan(access_token, stock_names):
             except Exception as e:
                 last_err = str(e)
                 time.sleep(2)
-        # ===== 🔍 CHECK 3 - API RESPONSE =====
         if CHECK_MODE and i==0:
             if data:
                 st.success(f"✅ CHECK 3 PASS: Upstox se data aa gaya! Pehle batch me {len(data)} stocks mile. Status {last_status}")
@@ -234,10 +234,7 @@ def get_full_scan(access_token, stock_names):
             sell_pct = round((sell_qty/total_qty)*100,1) if total_qty>0 else 0
             dist_from_high = ((high-ltp)/high)*100
             dist_from_low = ((ltp-low)/low)*100
-            # EMA baad me - pehle basic data save karo
             results.append({"Stock": stock_name, "_key": key, "LTP": round(ltp,2), "Chg_%": round(change_pct,2), "Range_%": round(range_pct,2), "Volume": int(volume), "Buy_Qty": int(buy_qty), "Sell_Qty": int(sell_qty), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs_ratio, "Top_Buy_Qty": int(top_buy_qty), "Top_Sell_Qty": int(top_sell_qty), "VWAP": round(vwap,2), "VWAP_Diff_%": round(vwap_diff_pct,2), "Above_VWAP": "✅" if ltp>vwap else "❌", "High_Se_Dur_%": round(dist_from_high,2), "Low_Se_Upar_%": round(dist_from_low,2)})
-
-    # ===== FIX: EMA sirf TOP 20 pe - 150 calls nahi =====
     if results:
         df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
         top_keys = set(df_temp["_key"].tolist())
