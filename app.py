@@ -125,7 +125,7 @@ def get_ema_data(access_token, instrument_key):
         _ema_cache[instrument_key] = (now_ts, result)
         return result
     except: return None
-@st.cache_data(ttl=3600)
+
 def get_all_instruments():
     try:
         url = "https://assets.upstox.com/market-quote/instruments/exchange/NSE.json.gz"
