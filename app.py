@@ -295,7 +295,15 @@ def get_pro_market_scan(access_token, stock_dict, is_repo=False):
     if not df.empty:
         df = df.sort_values(by="Range_%", ascending=False)
     return df
-
+# ===== FIX - BANK_METER WAPAS =====
+BANK_METER = {
+ "HDFCBANK":"NSE_EQ|INE040A01034",
+ "ICICIBANK":"NSE_EQ|INE090A01021",
+ "AXISBANK":"NSE_EQ|INE238A01034",
+ "KOTAKBANK":"NSE_EQ|INE237A01028",
+ "SBIN":"NSE_EQ|INE062A01020"
+}
+# ===== FIX END =====
 # ===== PART-3 START =====
 # BANK METER
 st.subheader("BANK NIFTY METER")
