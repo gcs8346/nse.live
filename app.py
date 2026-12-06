@@ -427,7 +427,7 @@ if scan_clicked:
         " | " + str(r["Signal"])
         )
         st.subheader("TOP 5 - REPO WALE")
-        if is_repo:
+     if is_repo:
         st.info("Repo Impact wale Top-5 upar hi hain")
         # ===== TOP-5 END =====
         strong = df_result[
