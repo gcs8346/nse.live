@@ -121,7 +121,7 @@ def get_ema_data(access_token, instrument_key):
         df["ema26"] = df["close"].ewm(span=26, adjust=False, min_periods=1).mean()
         last = df.iloc[-1]
         avg_vol = df["volume"].mean() if len(df)>0 else 0
-        result = {"EMA9": round(float(last["ema9"]),2), "EMA21": round(float(last["ema21"]), "EMA26": round(float(last["ema26"]),2), "AvgCandleVol": round(float(avg_vol),0), "LastCandleVol": int(last["volume"])}
+        result = {"EMA9": round(float(last["ema9"]),2), "EMA21": round(float(last["ema21"]), 2) "EMA26": round(float(last["ema26"]),2), "AvgCandleVol": round(float(avg_vol),0), "LastCandleVol": int(last["volume"])}
         _ema_cache[instrument_key] = (now_ts, result)
         return result
     except: return None
