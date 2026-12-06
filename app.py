@@ -415,13 +415,22 @@ if not is_market_open():
 else:
     st.success("Market KHULA Hai | IST: " + ist_str)
 
-col1, col2 = st.columns([3,1])
+col1, col2, col3 = st.columns([2,1,1])
 with col1:
     scan_clicked = st.button(
      "SCAN KARO - " + selected
     )
 with col2:
     all_scan = st.button("ALL SECTOR SCAN")
+with col3:
+    pro_scan = st.button("🔥 PRO TOP-5")
+
+# ===== PRO BUTTON KA KAAM - YAHI PE =====
+if pro_scan:
+    with st.spinner("PRO Scan ho raha hai... 200 stock..."):
+        pro_df = get_pro_top5_scan()
+        st.subheader("🔥 PRO TOP-5 - POORE MARKET SE")
+        st.dataframe(pro_df.head(5), use_container_width=True)
 
 if AUTO_REFRESH:
     if not scan_clicked:
