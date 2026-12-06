@@ -131,26 +131,31 @@ PRO_LIST = [
 ]
 
 def get_pro_top5_scan():
-    import yfinance as yf
-    from concurrent.futures import ThreadPoolExecutor
-    def check(sym):
-        try:
-            d = yf.download(sym, period="2d", interval="1d", progress=False, auto_adjust=True)
-            if len(d) < 2: return None
-            prev = float(d["Close"].iloc[-2].item() if hasattr(d["Close"].iloc[-2], "item") else d["Close"].iloc[-2])
-            ltp = float(d["Close"].iloc[-1].item() if hasattr(d["Close"].iloc[-1], "item") else d["Close"].iloc[-1])
-            rng = round(((ltp-prev)/prev)*100, 2)
-            return {"Stock": sym.replace(".NS",""), "LTP": round(ltp,2), "Range_%": rng, "Signal": "🔥 TOP" if rng>2 else "▲ UP" if rng>0 else "▼ DOWN"}
-        except: return None
-    with ThreadPoolExecutor(max_workers=20) as ex:
-        out = list(ex.map(check, PRO_LIST))
-    out = [x for x in out if x]
-    df = pd.DataFrame(out)
-    if not df.empty:
-        df = df.sort_values(by="Range_%", ascending=False)
-    return df
+    try:
+        # PRO_LIST se .NS hatake UPSTOX key banao
+        syms = [s.replace(".NS","") for s in PRO_LIST]
+        keys = ",".join([f"NSE_EQ|{s}" for s in syms])
+        headers = {"Authorization": f"Bearer {UPSTOX_TOKEN}", "Accept": "application/json"}
+        url = f"https://api.upstox.com/v2/market-quote/quotes?instrument_key={keys}"
+        r = requests.get(url, headers=headers, timeout=25)
+        data = r.json().get("data", {})
+        out = []
+        for k, v in data.items():
+            try:
+                sym = k.split("|")[-1]
+                ltp = float(v.get("last_price", 0))
+                prev = float(v.get("ohlc", {}).get("close", ltp))
+                if ltp == 0 or prev == 0: continue
+                rng = round(((ltp-prev)/prev)*100, 2)
+                out.append({"Stock": sym, "LTP": round(ltp,2), "Range_%": rng, "Signal": "🔥 TOP" if rng>2 else "▲ UP" if rng>0 else "▼ DOWN"})
+            except: continue
+        df = pd.DataFrame(out)
+        if not df.empty:
+            df = df.sort_values(by="Range_%", ascending=False)
+        return df
+    except:
+        return pd.DataFrame()
 # ===== PRO SECTION KHATAM =====
-
 def is_market_open():
     now = now_ist()
     if now.weekday() >= 5:
