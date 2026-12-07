@@ -290,6 +290,12 @@ def get_full_scan(token, stock_names):
 
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
+sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER"])
+
+if sector_choice == "ALL":
+    df_show = df_full
+else:
+    df_show = df_full[df_full["Sector"] == sector_choice]
 if not df_full.empty:
     st.dataframe(df_full.head(5), use_container_width=True, hide_index=True)
     top1 = df_full.iloc[0]
