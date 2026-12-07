@@ -325,7 +325,7 @@ if not df_show.empty:
     st.dataframe(df_show)
 else:
     st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")    
-    elif sector_choice == "REPO IMPACT (Naya)":
+    if sector_choice == "REPO IMPACT (Naya)":
         df_show = df_full[df_full["Stock"].isin(REPO_STOCKS)]
     else:
         df_show = df_full[df_full["Sector"] == sector_choice]
