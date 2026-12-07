@@ -304,9 +304,9 @@ if not df_full.empty:
     st.markdown("---")
     st.subheader("📂 SECTOR WISE")
     sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "CEMENT", "OTHER"])
-    if sector_choice == "ALL (Sabhi)":
+if sector_choice == "ALL (Sabhi)":
         df_show = df_full
-    else:
+else:
     df_show = df_full[df_full["Sector"] == sector_choice]
 
 st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
