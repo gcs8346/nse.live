@@ -198,7 +198,7 @@ def get_full_scan(token, stock_names):
             progress.progress(done / total if total > 0 else 1)
             stock = rev.get(key, key)
             ohlc = info.get("ohlc", {})
-            ltp = info.get("last_price"
+            ltp = info.get("last_price", 0) or 0
             prev = ohlc.get("close", 0) or 0
             high = ohlc.get("high", 0) or 0
             low = ohlc.get("low", 0) or 0
