@@ -191,7 +191,7 @@ def get_full_scan(token, stock_names):
     for i in range(0, len(keys_list), 100):
         batch = ",".join(keys_list[i:i+100])
         data = None
-                for attempt in range(3):
+        for attempt in range(3):
             try:
                 resp = requests.get(url, headers=headers, params={"instrument_key": batch}, timeout=15)
                 if resp.status_code == 401:
