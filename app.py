@@ -306,6 +306,25 @@ if not df_full.empty:
     sector_choice = st.selectbox("Sector Chuno", ["ALL (Sabhi)", "REPO IMPACT (Naya)", "BANK", "FINANCE", "AUTO", "IT", "PHARMA", "ENERGY", "METAL", "DEFENCE", "FMCG", "REALTY", "INSURANCE", "CEMENT", "OTHER"])
     if sector_choice == "ALL (Sabhi)":
         df_show = df_full
+    else:
+    df_show = df_full[df_full["Sector"] == sector_choice]
+
+st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
+
+if not df_show.empty:
+    top_up = df_show.sort_values(by="Chg_%", ascending=False).head(5)
+    top_down = df_show.sort_values(by="Chg_%", ascending=True).head(5)
+
+    st.write("🟢 TOP 5 UP WALE - POSITIVE")
+    st.dataframe(top_up[["Stock","Sector","LTP","Chg_%","Volume","Signal"]])
+
+    st.write("🔴 TOP 5 DOWN WALE - NEGATIVE")
+    st.dataframe(top_down[["Stock","Sector","LTP","Chg_%","Volume","Signal"]])
+
+    st.write("📋 POORI LIST - Is Sector Ki")
+    st.dataframe(df_show)
+else:
+    st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")    
     elif sector_choice == "REPO IMPACT (Naya)":
         df_show = df_full[df_full["Stock"].isin(REPO_STOCKS)]
     else:
