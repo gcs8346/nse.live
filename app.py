@@ -343,7 +343,6 @@ else:
         st.markdown("---")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
-else:
     st.warning("Data nahi aaya - Token check kar ya Market band hai!")
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
