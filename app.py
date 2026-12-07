@@ -233,6 +233,7 @@ def get_full_scan(token, stock_names):
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
 if not df_full.empty:
+    df_full["Stock"] = df_full["Stock"].astype(str).str.replace("NSE_EQ:", "", regex=False)
     st.dataframe(df_full.head(5), use_container_width=True, hide_index=True)
     top1 = df_full.iloc[0]
     if top1["Signal"] == "🟢 STRONG BUY":
