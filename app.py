@@ -31,6 +31,10 @@ REFRESH_SEC = st.sidebar.slider("Tick Speed (Sec)", 3, 15, 5)
 INTERVAL = st.sidebar.selectbox("EMA Candle Interval", ["1minute", "5minute", "15minute"], index=1)
 MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
+# --- RAAT KO MARKET BAND HAI TO FILTER HATA DO ---
+if now_ist().hour >= 16 or now_ist().hour < 9:
+    MIN_VOLUME = 0
+    MIN_RANGE_PCT = 0.0
 st.sidebar.success("IST: " + now_ist().strftime("%I:%M:%S %p") + " | Repo: 6.0%")
 if not UPSTOX_TOKEN:
     st.warning("Pehle Left Side me Upstox Token dalo!")
