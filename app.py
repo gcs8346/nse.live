@@ -222,7 +222,7 @@ def get_full_scan(token, stock_names):
                 repo_tag = "REALTY FAYDA"
             elif r["Stock"] in ["MARUTI", "TATAMOTORS", "M&M", "HEROMOTOCO"]:
                 repo_tag = "AUTO FAYDA"
-        r.update({"Sector": SECTOR_MAP.get(r["Stock"], "OTHER"), "Avg_Candle_Vol": int(avg_cv), "Last_Candle_Vol": int(last_cv), "Vol_Spike": vol_spike, "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "Signal": signal, "Repo_Tag": repo
+        r.update({"Sector": SECTOR_MAP.get(r["Stock"], "OTHER"), "Avg_Candle_Vol": int(avg_cv), "Last_Candle_Vol": int(last_cv), "Vol_Spike": vol_spike, "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "Signal": signal, "Repo_Tag": repo _tag})
                 r.update({"Sector": SECTOR_MAP.get(r["Stock"], "OTHER"), "Avg_Candle_Vol": int(avg_cv), "Last_Candle_Vol": int(last_cv), "Vol_Spike": vol_spike, "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "Signal": signal, "Repo_Tag": repo_tag})
         r.pop("_key", None)
         final.append(r)
