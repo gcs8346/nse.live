@@ -214,16 +214,21 @@ def get_full_scan(token, stock_names):
             stock = rev.get(key, key)
             ohlc = info.get("ohlc", {})
             ltp = info.get("last_price", 0) or 0
-        if isinstance(ohlc, dict):
-            prev = ohlc.get("close", 0) or 0
-        else:
-            prev = 0
-            high = ohlc.get("high", 0) or 0
-            low = ohlc.get("low", 0) or 0
+
+            if isinstance(ohlc, dict):
+                prev = ohlc.get("close", 0) or 0
+                high = ohlc.get("high", 0) or 0
+                low = ohlc.get("low", 0) or 0
+            else:
+                prev = 0
+                high = 0
+                low = 0
+
             vwap = info.get("average_price", 0) or 0
             vol = info.get("volume", 0) or 0
             buy_q = info.get("total_buy_quantity", 0) or 0
             sell_q = info.get("total_sell_quantity", 0) or 0
+
             if prev <= 0 or low <= 0 or high <= 0 or vol < MIN_VOLUME:
                 continue
             chg = ((ltp - prev) / prev) * 100
