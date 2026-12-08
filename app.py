@@ -1,4 +1,4 @@
-import streamlit as st
+yimport streamlit as st
 import pandas as pd
 import requests
 import time
@@ -214,7 +214,10 @@ def get_full_scan(token, stock_names):
             stock = rev.get(key, key)
             ohlc = info.get("ohlc", {})
             ltp = info.get("last_price", 0) or 0
+        if isinstance(ohlc, dict):
             prev = ohlc.get("close", 0) or 0
+        else:
+            prev = 0
             high = ohlc.get("high", 0) or 0
             low = ohlc.get("low", 0) or 0
             vwap = info.get("average_price", 0) or 0
