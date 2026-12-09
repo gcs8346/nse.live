@@ -192,7 +192,15 @@ def get_full_scan(token, stock_names):
         if s in ALL_MAP and ALL_MAP[s] not in seen_keys:
             seen_keys.add(ALL_MAP[s])
             keys_list.append(ALL_MAP[s])
-    rev = {v: k for k, v in ALL_MAP.items()}
+    # FIX: NSE_EQ|INE... aur NSE_EQ:SYMBOL dono ko pehchano
+    rev = {}
+    for k, v in ALL_MAP.items():
+        rev[v] = k
+        if "|" in v:
+            rev[v.replace("|", ":")] = k
+        rev[f"NSE_EQ:{k}"] = k
+        rev[f"BSE_EQ:{k}"] = k
+        rev[k] = k
     progress = st.progress(0)
     total = len(keys_list)
     done = 0
