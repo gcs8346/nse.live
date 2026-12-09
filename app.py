@@ -60,10 +60,12 @@ ALL_MAP.update({
 ALIAS_MAP = {"AMARAJABAT":"AMARAJA","GARDENREACH":"GRSE","GMRINFRA":"GMR","GUJGASLTD":"GUJGAS","HBLPOWER":"HBL","JUBLINDS":"JUBLINGREA","LAXMIMACH":"LAXMI","SURYA":"SURYAROSNI","SWANENERGY":"SWAN","TV18BRDCST":"TV18","WELSPUNIND":"WELSPUNLIV","AKZOINDIA":"AKZO","IDFC":"IDFC","MANGCHEFER":"MANGCHEFER","PEL":"PEL","SEQUENT":"SEQUENT","SUBEX":"SUBEX","JBCHEPHARM":"JBCHEPHARM","ICICIPRULI":"ICICIPRULI","HEG":"HEG"}
 REVERSE_ALIAS = {v: k for k, v in ALIAS_MAP.items()}
 
-PRO_LIST_500 = list(ALL_MAP.keys()) + ["ABFRL","AARTIIND","ABB","ABCAPITAL","ADANIPOWER","AFFLE","AJANTPHARM","AMARAJABAT","AMBER","ANANTRAJ","APARINDS","APLAPOLLO","APTUS","ASAHIINDIA","ASTERDM","ASTRAZEN","ATGL","AVANTIFEED","BAYERCROP","BHARATFORG","BHEL","BIOCON","BLUEDART","BLUESTARCO","BOSCHLTD","CAMPUS","CANFINHOME","CAPLIPOINT","CARBORUNIV","CASTROLIND","CEATLTD","CENTRALBK","CESC","CHAMBLFERT","CHENNPETRO","CIEINDIA","CLEAN","COROMANDEL","CRAFTSMAN","CREDITACC","CRISIL","CROMPTON","CUMMINSIND","CYIENT","DALBHARAT","DATAPATTNS","DEEPAKFERT","DEEPAKNTR","DELTACORP","EASEMYTRIP","EIDPARRY","ELGIEQUIP","EMAMILTD","ENDURANCE","ENGINERSIN","ESCORTS","EXIDEIND","FACT","FINEORG","FINCABLES","FINPIPE","FSL","GABRIEL","GALAXYSURF","GARDENREACH","GARFIBRES","GLAND","GLENMARK","GMRINFRA","GODREJAGRO","GODREJIND","GRANULES","GRAPHITE","GRAVITA","GUJGASLTD","GULFOILLUB","HAPPSTMNDS","HATHWAY","HATSUN","HBLPOWER","HDFCAMC","HEG","HEIDELBERG","HFCL","HINDPETRO","HINDZINC","HONAUT","HSCL","HUDCO","ICICIGI","ICICIPRULI","IDBI","IDFC","IIFL","IEX","IOLCP","IRB","J&KBANK","JAMNAAUTO","JBCHEPHARM","JINDALSAW","JKCEMENT","JKPAPER","JKLAKSHMI","JKTYRE","JSL","JSWHL","JUBLINDS","JUSTDIAL","JYOTHYLAB","KAJARIACER","KANSAINER","KARURVYSYA","KEC","KEI","KENNAMET","KHADIM","KIMS","KIRLOSENG","KRBL","KSB","LAOPALA","LATENTVIEW","LAURUSLABS","LAXMIMACH","LEMONTREE","LICHSGFIN","LICI","LINDEINDIA","LLOYDSENT","LTF","LTTS","LXCHEM","M&MFIN","MAHABANK","MAHSEAMLES","MANAPPURAM","MANGCHEFER","MANORAMA","MAPMYINDIA","MASTEK","MAXHEALTH","MAZDOCK","MCX","MEDANTA","MEDPLUS","METROPOLIS","MFSL","MGL","MHRIL","MIDHANI","MINDACORP","MOTHERSON","MRF","NATCOPHARM","NAUKRI","NAVINFLUOR","NCC","NESCO","NETWORK18","NFL","NIACL","NLCINDIA","NOCIL","NUVOCO","OFSS","OIL","OLECTRA","ORIENTELEC","PAGEIND","PATANJALI","PEL","PFIZER","PGEL","PGHH","PIIND","PNBHOUSING","POLYCAB","POLYMED","POWERINDIA","PRAJIND","PRINCEPIPE","PSB","PTC","PVRINOX","QUESS","RADICO","RAILTEL","RAJESHEXPO","RALLIS","RAMCOCEM","RATNAMANI","RAYMOND","RBLBANK","REDINGTON","RELAXO","RELIGARE","RENUKA","ROUTE","RPGLIFE","SADBHAV","SAFARI","SAMMAANCAP","SANOFI","SAPPHIRE","SARDAEN","SAREGAMA","SBFC","SBICARD","SCHAEFFLER","SEQUENT","SHARDAMOTR","SHILPAMED","SHOPERSTOP","SHYAMMETL","SIEMENS","SKFINDIA","SNOWMAN","SOBHA","SOLARINDS","SONACOMS","SONATSOFTW","STARHEALTH","STEELCAS","STLTECH","SUBEX","SUDARSCHEM","SUMICHEM","SUNDRMFAST","SUPREMEIND","SURYA","SWANENERGY","SYMPHONY","SYNGENE","TATACHEM","TATAINVEST","TCI","TEJASNET","THERMAX","TMB","TRIDENT","TRITURBINE","TTML","TV18BRDCST","UCOBANK","UJJIVANSFB","UNITECH","UPL","UTIAMC","VENKEYS","VGUARD","VIPIND","VRLLOG","VSTIND","WELCORP","WELSPUNIND","WESTLIFE","WHIRLPOOL","YESBANK","ZEEL","ZENSARTECH","ZYDUSWELL"] + ["3MINDIA","AADHARHFC","AETHER","AGI","AHLUCONT","AJMERA","AKZOINDIA","ALEMBICLTD","ALLCARGO","ALOKINDS","AMRUTANJAN","ANANDRATHI","ANDHRAPAP","ANMOL","APCOTEXIND","APEX","AARTIDRUGS","AAVAS","ABBOTINDIA","ACE","AEGISLOG","AIAENG","ALKYLAMINE","ANURAS","APOLLO","ASTRAL","ATUL","AVANTEL","BAJAJHLDNG","BALAMINES","BALKRISIND","BALRAMCHIN","BANDHANBNK","BANKINDIA","BATAINDIA","BBTC","BECTORFOOD","BHARATRAS","BIKAJI","BIRLACORP","BSE","BSOFT","CAMLINFINE","CAPACITE","CARE","CARERATING","CCL","CENTURYPLY","CERA","CHALET","CHEMPLAST","CIGNITITEC","CMSINFO","DCMSHRIRAM","DELHIVERY","DIVGI","DODLA","DREAMFOLKS","EDELWEISS","EIHOTEL","ELECON","EMUDHRA","EQUITASBNK","ETHOS","GICRE","GMDCLTD","GNFC","GOCOLORS","GREENPANEL","GRINDWELL","HARSHA","HCG","HIKAL","HLEGLAS","HONASA","HUBTOWN","ICRA","ITI","JBMA","JINDALPOLY","JKIL","JMFINANCIL","JUBLINGREA","KFINTECH","KRSNAA","ADFFOODS","ADVENZYMES","AGARIND","AKSHARCHEM","ALPA","AMBICAAGAR","AMBIKCO","ARVIND","ASHAPURMIN","AURIONPRO","AXISCADES","BAJAJELEC","BALMLAWRIE","BASF"]
+# FIX 1: PRO_LIST_500 ko ek hi baar banaya, double naam hataye
+PRO_LIST_500_RAW = ["ABFRL","AARTIIND","ABB","ABCAPITAL","ADANIPOWER","AFFLE","AJANTPHARM","AMARAJABAT","AMBER","ANANTRAJ","APARINDS","APLAPOLLO","APTUS","ASAHIINDIA","ASTERDM","ASTRAZEN","ATGL","AVANTIFEED","BAYERCROP","BHARATFORG","BHEL","BIOCON","BLUEDART","BLUESTARCO","BOSCHLTD","CAMPUS","CANFINHOME","CAPLIPOINT","CARBORUNIV","CASTROLIND","CEATLTD","CENTRALBK","CESC","CHAMBLFERT","CHENNPETRO","CIEINDIA","CLEAN","COROMANDEL","CRAFTSMAN","CREDITACC","CRISIL","CROMPTON","CUMMINSIND","CYIENT","DALBHARAT","DATAPATTNS","DEEPAKFERT","DEEPAKNTR","DELTACORP","EASEMYTRIP","EIDPARRY","ELGIEQUIP","EMAMILTD","ENDURANCE","ENGINERSIN","ESCORTS","EXIDEIND","FACT","FINEORG","FINCABLES","FINPIPE","FSL","GABRIEL","GALAXYSURF","GARDENREACH","GARFIBRES","GLAND","GLENMARK","GMRINFRA","GODREJAGRO","GODREJIND","GRANULES","GRAPHITE","GRAVITA","GUJGASLTD","GULFOILLUB","HAPPSTMNDS","HATHWAY","HATSUN","HBLPOWER","HDFCAMC","HEG","HEIDELBERG","HFCL","HINDPETRO","HINDZINC","HONAUT","HSCL","HUDCO","ICICIGI","ICICIPRULI","IDBI","IDFC","IIFL","IEX","IOLCP","IRB","J&KBANK","JAMNAAUTO","JBCHEPHARM","JINDALSAW","JKCEMENT","JKPAPER","JKLAKSHMI","JKTYRE","JSL","JSWHL","JUBLINDS","JUSTDIAL","JYOTHYLAB","KAJARIACER","KANSAINER","KARURVYSYA","KEC","KEI","KENNAMET","KHADIM","KIMS","KIRLOSENG","KRBL","KSB","LAOPALA","LATENTVIEW","LAURUSLABS","LAXMIMACH","LEMONTREE","LICHSGFIN","LICI","LINDEINDIA","LLOYDSENT","LTF","LTTS","LXCHEM","M&MFIN","MAHABANK","MAHSEAMLES","MANAPPURAM","MANGCHEFER","MANORAMA","MAPMYINDIA","MASTEK","MAXHEALTH","MAZDOCK","MCX","MEDANTA","MEDPLUS","METROPOLIS","MFSL","MGL","MHRIL","MIDHANI","MINDACORP","MOTHERSON","MRF","NATCOPHARM","NAUKRI","NAVINFLUOR","NCC","NESCO","NETWORK18","NFL","NIACL","NLCINDIA","NOCIL","NUVOCO","OFSS","OIL","OLECTRA","ORIENTELEC","PAGEIND","PATANJALI","PEL","PFIZER","PGEL","PGHH","PIIND","PNBHOUSING","POLYCAB","POLYMED","POWERINDIA","PRAJIND","PRINCEPIPE","PSB","PTC","PVRINOX","QUESS","RADICO","RAILTEL","RAJESHEXPO","RALLIS","RAMCOCEM","RATNAMANI","RAYMOND","RBLBANK","REDINGTON","RELAXO","RELIGARE","RENUKA","ROUTE","RPGLIFE","SADBHAV","SAFARI","SAMMAANCAP","SANOFI","SAPPHIRE","SARDAEN","SAREGAMA","SBFC","SBICARD","SCHAEFFLER","SEQUENT","SHARDAMOTR","SHILPAMED","SHOPERSTOP","SHYAMMETL","SIEMENS","SKFINDIA","SNOWMAN","SOBHA","SOLARINDS","SONACOMS","SONATSOFTW","STARHEALTH","STEELCAS","STLTECH","SUBEX","SUDARSCHEM","SUMICHEM","SUNDRMFAST","SUPREMEIND","SURYA","SWANENERGY","SYMPHONY","SYNGENE","TATACHEM","TATAINVEST","TCI","TEJASNET","THERMAX","TMB","TRIDENT","TRITURBINE","TTML","TV18BRDCST","UCOBANK","UJJIVANSFB","UNITECH","UPL","UTIAMC","VENKEYS","VGUARD","VIPIND","VRLLOG","VSTIND","WELCORP","WELSPUNIND","WESTLIFE","WHIRLPOOL","YESBANK","ZEEL","ZENSARTECH","ZYDUSWELL","3MINDIA","AADHARHFC","AETHER","AGI","AHLUCONT","AJMERA","AKZOINDIA","ALEMBICLTD","ALLCARGO","ALOKINDS","AMRUTANJAN","ANANDRATHI","ANDHRAPAP","ANMOL","APCOTEXIND","APEX","AARTIDRUGS","AAVAS","ABBOTINDIA","ACE","AEGISLOG","AIAENG","ALKYLAMINE","ANURAS","APOLLO","ASTRAL","ATUL","AVANTEL","BAJAJHLDNG","BALAMINES","BALKRISIND","BALRAMCHIN","BANDHANBNK","BANKINDIA","BATAINDIA","BBTC","BECTORFOOD","BHARATRAS","BIKAJI","BIRLACORP","BSE","BSOFT","CAMLINFINE","CAPACITE","CARE","CARERATING","CCL","CENTURYPLY","CERA","CHALET","CHEMPLAST","CIGNITITEC","CMSINFO","DCMSHRIRAM","DELHIVERY","DIVGI","DODLA","DREAMFOLKS","EDELWEISS","EIHOTEL","ELECON","EMUDHRA","EQUITASBNK","ETHOS","GICRE","GMDCLTD","GNFC","GOCOLORS","GREENPANEL","GRINDWELL","HARSHA","HCG","HIKAL","HLEGLAS","HONASA","HUBTOWN","ICRA","ITI","JBMA","JINDALPOLY","JKIL","JMFINANCIL","JUBLINGREA","KFINTECH","KRSNAA","ADFFOODS","ADVENZYMES","AGARIND","AKSHARCHEM","ALPA","AMBICAAGAR","AMBIKCO","ARVIND","ASHAPURMIN","AURIONPRO","AXISCADES","BAJAJELEC","BALMLAWRIE","BASF"]
 
+# FIX: ALL_MAP wale + naye wale ko ek saath dedup karke 500 tak liya
 PRO_LIST = []
-for _s in PRO_LIST_500:
+for _s in list(ALL_MAP.keys()) + PRO_LIST_500_RAW:
     if _s not in PRO_LIST:
         PRO_LIST.append(_s)
 PRO_LIST = PRO_LIST[:500]
@@ -183,7 +185,13 @@ def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     results = []
-    keys_list = [ALL_MAP[s] for s in stock_names if s in ALL_MAP]
+    # FIX 2: stock_names ko bhi dedup kiya, taaki ek stock 2 baar scan na ho
+    seen_keys = set()
+    keys_list = []
+    for s in stock_names:
+        if s in ALL_MAP and ALL_MAP[s] not in seen_keys:
+            seen_keys.add(ALL_MAP[s])
+            keys_list.append(ALL_MAP[s])
     rev = {v: k for k, v in ALL_MAP.items()}
     progress = st.progress(0)
     total = len(keys_list)
@@ -214,7 +222,6 @@ def get_full_scan(token, stock_names):
             stock = rev.get(key, key)
             ohlc = info.get("ohlc", {})
             ltp = info.get("last_price", 0) or 0
-
             if isinstance(ohlc, dict):
                 prev = ohlc.get("close", 0) or 0
                 high = ohlc.get("high", 0) or 0
@@ -223,12 +230,10 @@ def get_full_scan(token, stock_names):
                 prev = 0
                 high = 0
                 low = 0
-
             vwap = info.get("average_price", 0) or 0
             vol = info.get("volume", 0) or 0
             buy_q = info.get("total_buy_quantity", 0) or 0
             sell_q = info.get("total_sell_quantity", 0) or 0
-
             if prev <= 0 or low <= 0 or high <= 0 or vol < MIN_VOLUME:
                 continue
             chg = ((ltp - prev) / prev) * 100
@@ -290,6 +295,7 @@ def get_full_scan(token, stock_names):
         final.append(r)
     df = pd.DataFrame(final)
     if not df.empty:
+        df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
 
@@ -309,10 +315,11 @@ elif sector_choice == "REPO IMPACT":
 else:
     df_show = df_full[df_full["Sector"] == sector_choice]
 
-st.dataframe(df_full.head(5), use_container_width=True, hide_index=True)
-top1 = df_full.iloc[0]
-if top1["Signal"] == "🟢 STRONG BUY":
-    send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | Sector {top1['Sector']} | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
+# FIX 4: GADDAR CUT - upar wala df_full.head(5) hata diya, ab sirf Sector ka Top-1 Telegram jayega
+if not df_show.empty:
+    top1 = df_show.iloc[0]
+    if top1["Signal"] == "🟢 STRONG BUY":
+        send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | Sector {top1['Sector']} | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
 
 st.markdown("---")
 
@@ -331,12 +338,30 @@ if sector_choice == "BANK":
 st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
 
 if not df_show.empty:
-    top_up = df_show.sort_values(by="Chg_%", ascending=False).head(5)
-    top_down = df_show.sort_values(by="Chg_%", ascending=True).head(5)
+    # FIX 5: UP aur DOWN ko bilkul alag kiya - overlap kabhi nahi hoga
+    df_sorted = df_show.sort_values(by="Chg_%", ascending=False).reset_index(drop=True)
+    n = len(df_sorted)
+    if n >= 10:
+        top_up = df_sorted.head(5)
+        top_down = df_sorted.tail(5).sort_values(by="Chg_%", ascending=True)
+    elif n >= 2:
+        half = n // 2
+        if half == 0:
+            half = 1
+        top_up = df_sorted.head(half)
+        top_down = df_sorted.tail(n - half).sort_values(by="Chg_%", ascending=True)
+    else:
+        # Sirf 1 stock hai to UP me hi dikhao, DOWN khali rakho
+        top_up = df_sorted.head(1)
+        top_down = df_sorted.iloc[0:0]
+
     st.write("🟢 TOP 5 UP WALE - POSITIVE")
     st.dataframe(top_up[["Stock","Sector","LTP","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
     st.write("🔴 TOP 5 DOWN WALE - NEGATIVE")
-    st.dataframe(top_down[["Stock","Sector","LTP","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+    if not top_down.empty:
+        st.dataframe(top_down[["Stock","Sector","LTP","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+    else:
+        st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
@@ -346,4 +371,4 @@ else:
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
     st.rerun()
-                
+        
