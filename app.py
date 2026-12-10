@@ -226,7 +226,7 @@ for i in range(0, len(stock_names), 100):
                 resp = requests.get(url, headers=headers, params={"instrument_key": batch}, timeout=15)
                 if resp.status_code == 401:
                     st.error("❌ Token expire! Naya token dalo.")
-                return pd.DataFrame()
+                    break
                 if resp.status_code == 429:
                     time.sleep(5)
                     continue
@@ -237,7 +237,7 @@ for i in range(0, len(stock_names), 100):
             except:
                 time.sleep(2)
         if not data:
-            continue      
+            continue
         for key, info in data.items():
             done += 1
             progress.progress(done / total if total > 0 else 1)
