@@ -281,13 +281,13 @@ for i in range(0, len(stock_names), 100):
     df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
     top_keys = set(df_temp["_key"].tolist())
     final = []
-    for r in results:
-            ema9 = ema21 = ema26 = 0
-            ema_status = "OFF"
-            vol_spike = 0
-            avg_cv = 0
-            last_cv = 0
-        if r["_key"] in top_keys:
+    for r in results:  # 👈 4 Space
+        ema9 = ema21 = ema26 = 0  # 👈 8 Space
+        ema_status = "OFF"  # 👈 8 Space
+        vol_spike = 0  # 👈 8 Space
+        avg_cv = 0  # 👈 8 Space
+        last_cv = 0  # 👈 8 Space
+        if r["_key"] in top_keys:  # 👈 8 Space - ema wali line ke barabar!
             ed = get_ema_data(token, r["_key"])
             if ed:
                 ema9, ema21, ema26 = ed["EMA9"], ed["EMA21"], ed["EMA26"]
