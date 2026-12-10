@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import requests
 import time
-import gzip, json, io, csv
+import gzip, json, io, csv, zipfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 
@@ -10,9 +10,9 @@ IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
 
-st.set_page_config(page_title="TOPU SCANNER V5 - PREV CLOSE FIX + COPY", layout="wide")
-st.title("TOPU SCANNER V5 - PREV CLOSE FIX + COPY")
-st.caption("500 Stocks | Prev Close Fix + Copy Table | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
+st.set_page_config(page_title="TOPU SCANNER V6 - PREV ONCE + FAST", layout="wide")
+st.title("TOPU SCANNER V6 - PREV ONCE + FAST")
+st.caption("500 Stocks | Prev Close Ek Baar + Fast Scan | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
 
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
 try:
@@ -31,7 +31,6 @@ REFRESH_SEC = st.sidebar.slider("Tick Speed (Sec)", 3, 15, 5)
 INTERVAL = st.sidebar.selectbox("EMA Candle Interval", ["1minute", "5minute", "15minute"], index=1)
 MIN_RANGE_PCT = st.sidebar.slider("Min Range %", 0.5, 5.0, 1.5, 0.1)
 MIN_VOLUME = st.sidebar.number_input("Min Volume", value=100000, step=10000)
-# --- RAAT KO MARKET BAND HAI TO FILTER HATA DO ---
 if now_ist().hour >= 16 or now_ist().hour < 9:
     MIN_VOLUME = 0
     MIN_RANGE_PCT = 0.0
@@ -56,17 +55,52 @@ ALL_MAP.update({
 "CHEMPLAST":"NSE_EQ|INE488A01019","CIGNITITEC":"NSE_EQ|INE675C01011",
 "SURYA":"NSE_EQ|INE335A01012","JUBLINDS":"NSE_EQ|INE700A01033",
 })
-
 ALIAS_MAP = {"AMARAJABAT":"AMARAJA","GARDENREACH":"GRSE","GMRINFRA":"GMR","GUJGASLTD":"GUJGAS","HBLPOWER":"HBL","JUBLINDS":"JUBLINGREA","LAXMIMACH":"LAXMI","SURYA":"SURYAROSNI","SWANENERGY":"SWAN","TV18BRDCST":"TV18","WELSPUNIND":"WELSPUNLIV","AKZOINDIA":"AKZO","IDFC":"IDFC","MANGCHEFER":"MANGCHEFER","PEL":"PEL","SEQUENT":"SEQUENT","SUBEX":"SUBEX","JBCHEPHARM":"JBCHEPHARM","ICICIPRULI":"ICICIPRULI","HEG":"HEG"}
 REVERSE_ALIAS = {v: k for k, v in ALIAS_MAP.items()}
-
 PRO_LIST_500_RAW = ["ABFRL","AARTIIND","ABB","ABCAPITAL","ADANIPOWER","AFFLE","AJANTPHARM","AMARAJABAT","AMBER","ANANTRAJ","APARINDS","APLAPOLLO","APTUS","ASAHIINDIA","ASTERDM","ASTRAZEN","ATGL","AVANTIFEED","BAYERCROP","BHARATFORG","BHEL","BIOCON","BLUEDART","BLUESTARCO","BOSCHLTD","CAMPUS","CANFINHOME","CAPLIPOINT","CARBORUNIV","CASTROLIND","CEATLTD","CENTRALBK","CESC","CHAMBLFERT","CHENNPETRO","CIEINDIA","CLEAN","COROMANDEL","CRAFTSMAN","CREDITACC","CRISIL","CROMPTON","CUMMINSIND","CYIENT","DALBHARAT","DATAPATTNS","DEEPAKFERT","DEEPAKNTR","DELTACORP","EASEMYTRIP","EIDPARRY","ELGIEQUIP","EMAMILTD","ENDURANCE","ENGINERSIN","ESCORTS","EXIDEIND","FACT","FINEORG","FINCABLES","FINPIPE","FSL","GABRIEL","GALAXYSURF","GARDENREACH","GARFIBRES","GLAND","GLENMARK","GMRINFRA","GODREJAGRO","GODREJIND","GRANULES","GRAPHITE","GRAVITA","GUJGASLTD","GULFOILLUB","HAPPSTMNDS","HATHWAY","HATSUN","HBLPOWER","HDFCAMC","HEG","HEIDELBERG","HFCL","HINDPETRO","HINDZINC","HONAUT","HSCL","HUDCO","ICICIGI","ICICIPRULI","IDBI","IDFC","IIFL","IEX","IOLCP","IRB","J&KBANK","JAMNAAUTO","JBCHEPHARM","JINDALSAW","JKCEMENT","JKPAPER","JKLAKSHMI","JKTYRE","JSL","JSWHL","JUBLINDS","JUSTDIAL","JYOTHYLAB","KAJARIACER","KANSAINER","KARURVYSYA","KEC","KEI","KENNAMET","KHADIM","KIMS","KIRLOSENG","KRBL","KSB","LAOPALA","LATENTVIEW","LAURUSLABS","LAXMIMACH","LEMONTREE","LICHSGFIN","LICI","LINDEINDIA","LLOYDSENT","LTF","LTTS","LXCHEM","M&MFIN","MAHABANK","MAHSEAMLES","MANAPPURAM","MANGCHEFER","MANORAMA","MAPMYINDIA","MASTEK","MAXHEALTH","MAZDOCK","MCX","MEDANTA","MEDPLUS","METROPOLIS","MFSL","MGL","MHRIL","MIDHANI","MINDACORP","MOTHERSON","MRF","NATCOPHARM","NAUKRI","NAVINFLUOR","NCC","NESCO","NETWORK18","NFL","NIACL","NLCINDIA","NOCIL","NUVOCO","OFSS","OIL","OLECTRA","ORIENTELEC","PAGEIND","PATANJALI","PEL","PFIZER","PGEL","PGHH","PIIND","PNBHOUSING","POLYCAB","POLYMED","POWERINDIA","PRAJIND","PRINCEPIPE","PSB","PTC","PVRINOX","QUESS","RADICO","RAILTEL","RAJESHEXPO","RALLIS","RAMCOCEM","RATNAMANI","RAYMOND","RBLBANK","REDINGTON","RELAXO","RELIGARE","RENUKA","ROUTE","RPGLIFE","SADBHAV","SAFARI","SAMMAANCAP","SANOFI","SAPPHIRE","SARDAEN","SAREGAMA","SBFC","SBICARD","SCHAEFFLER","SEQUENT","SHARDAMOTR","SHILPAMED","SHOPERSTOP","SHYAMMETL","SIEMENS","SKFINDIA","SNOWMAN","SOBHA","SOLARINDS","SONACOMS","SONATSOFTW","STARHEALTH","STEELCAS","STLTECH","SUBEX","SUDARSCHEM","SUMICHEM","SUNDRMFAST","SUPREMEIND","SURYA","SWANENERGY","SYMPHONY","SYNGENE","TATACHEM","TATAINVEST","TCI","TEJASNET","THERMAX","TMB","TRIDENT","TRITURBINE","TTML","TV18BRDCST","UCOBANK","UJJIVANSFB","UNITECH","UPL","UTIAMC","VENKEYS","VGUARD","VIPIND","VRLLOG","VSTIND","WELCORP","WELSPUNIND","WESTLIFE","WHIRLPOOL","YESBANK","ZEEL","ZENSARTECH","ZYDUSWELL","3MINDIA","AADHARHFC","AETHER","AGI","AHLUCONT","AJMERA","AKZOINDIA","ALEMBICLTD","ALLCARGO","ALOKINDS","AMRUTANJAN","ANANDRATHI","ANDHRAPAP","ANMOL","APCOTEXIND","APEX","AARTIDRUGS","AAVAS","ABBOTINDIA","ACE","AEGISLOG","AIAENG","ALKYLAMINE","ANURAS","APOLLO","ASTRAL","ATUL","AVANTEL","BAJAJHLDNG","BALAMINES","BALKRISIND","BALRAMCHIN","BANDHANBNK","BANKINDIA","BATAINDIA","BBTC","BECTORFOOD","BHARATRAS","BIKAJI","BIRLACORP","BSE","BSOFT","CAMLINFINE","CAPACITE","CARE","CARERATING","CCL","CENTURYPLY","CERA","CHALET","CHEMPLAST","CIGNITITEC","CMSINFO","DCMSHRIRAM","DELHIVERY","DIVGI","DODLA","DREAMFOLKS","EDELWEISS","EIHOTEL","ELECON","EMUDHRA","EQUITASBNK","ETHOS","GICRE","GMDCLTD","GNFC","GOCOLORS","GREENPANEL","GRINDWELL","HARSHA","HCG","HIKAL","HLEGLAS","HONASA","HUBTOWN","ICRA","ITI","JBMA","JINDALPOLY","JKIL","JMFINANCIL","JUBLINGREA","KFINTECH","KRSNAA","ADFFOODS","ADVENZYMES","AGARIND","AKSHARCHEM","ALPA","AMBICAAGAR","AMBIKCO","ARVIND","ASHAPURMIN","AURIONPRO","AXISCADES","BAJAJELEC","BALMLAWRIE","BASF"]
-
 PRO_LIST = []
 for _s in list(ALL_MAP.keys()) + PRO_LIST_500_RAW:
     if _s not in PRO_LIST:
         PRO_LIST.append(_s)
 PRO_LIST = PRO_LIST[:500]
+
+# --- YAHAN SE NAYA BLOCK HAI - PREV CLOSE EK BAAR WALA ---
+@st.cache_data(ttl=3600)
+def get_all_prev_close_once():
+    prev_dict = {}
+    try:
+        headers = {"User-Agent": "Mozilla/5.0"}
+        s = requests.Session()
+        s.get("https://www.nseindia.com", headers=headers, timeout=10)
+        today = now_ist().strftime("%d%b%Y").upper()
+        for _try_url in [f"https://archives.nseindia.com/content/historical/EQUITIES/2026/DEC/cm{today}bhav.csv.zip", "https://archives.nseindia.com/content/equities/EQUITY_L.csv"]:
+            try:
+                r = s.get(_try_url, headers=headers, timeout=15)
+                if r.status_code == 200:
+                    if _try_url.endswith(".zip"):
+                        z = zipfile.ZipFile(io.BytesIO(r.content))
+                        txt = z.read(z.namelist()[0]).decode("utf-8", errors="ignore")
+                    else:
+                        txt = r.content.decode("utf-8", errors="ignore")
+                    reader = csv.DictReader(io.StringIO(txt))
+                    for row in reader:
+                        sym = (row.get("SYMBOL") or row.get("Symbol") or "").strip()
+                        pc = row.get("PREV_CLOSE") or row.get("PREVCLOSE") or row.get("CLOSE") or 0
+                        try:
+                            if sym and float(pc) > 0:
+                                prev_dict[sym] = float(pc)
+                        except:
+                            pass
+                    if len(prev_dict) > 100:
+                        break
+            except:
+                continue
+    except:
+        pass
+    return prev_dict
+
+PREV_CLOSE_DICT = get_all_prev_close_once()
+st.caption(f"Prev Close Record: {len(PREV_CLOSE_DICT)} stocks ek baar me load hue")
 
 _loader_new = 0
 _loader_msg = ""
@@ -89,7 +123,6 @@ try:
         _loader_msg = f"NSE CSV Status: {_r.status_code}"
 except Exception as _e:
     _loader_msg = f"NSE CSV FAIL: {_e}"
-
 try:
     _r2 = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz", timeout=30)
     if _r2.status_code == 200:
@@ -115,12 +148,8 @@ try:
         _loader_msg += f" | Upstox se aur: {_loader_new - _before}"
 except Exception as _e2:
     _loader_msg += f" | Upstox FAIL: {_e2}"
-
 _mapped = sum(1 for s in PRO_LIST if s in ALL_MAP)
 st.success(f"✅ Scanner Ready - Total List: {len(PRO_LIST)} stocks | Mapped: {_mapped} stocks | {_loader_msg}")
-if _mapped < len(PRO_LIST):
-    _miss = [s for s in PRO_LIST if s not in ALL_MAP][:20]
-    st.caption(f"Baaki {len(PRO_LIST)-_mapped} nahi mile: {', '.join(_miss)}")
 
 def _sector_for(s):
     if s in ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK","UNIONBANK","INDUSINDBK","FEDERALBNK","IDFCFIRSTB","AUBANK","IDBI","J&KBANK","KARURVYSYA","UCOBANK","MAHABANK","CENTRALBK","PSB","TMB","UJJIVANSFB","RBLBANK","YESBANK","BANDHANBNK","BANKINDIA","EQUITASBNK"]: return "BANK"
@@ -139,7 +168,6 @@ def _sector_for(s):
 SECTOR_MAP = {s: _sector_for(s) for s in list(ALL_MAP.keys()) + PRO_LIST}
 REPO_STOCKS = ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK","BAJFINANCE","BAJAJFINSV","CHOLAFIN","SHRIRAMFIN","PFC","RECLTD","DLF","GODREJPROP","OBEROIRLTY","MARUTI","TATAMOTORS","M&M","HEROMOTOCO"]
 BANK_METER_STOCKS = ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN"]
-
 def send_telegram(msg):
     if not ENABLE_TELEGRAM or not TELEGRAM_TOKEN or not TELEGRAM_CHAT_ID:
         return
@@ -148,7 +176,6 @@ def send_telegram(msg):
         requests.post(url, json={"chat_id": TELEGRAM_CHAT_ID, "text": msg}, timeout=10)
     except:
         pass
-
 _ema_cache = {}
 def get_ema_data(token, key):
     now_ts = time.time()
@@ -178,29 +205,6 @@ def get_ema_data(token, key):
         return result
     except:
         return None
-
-# --- YAHAN SE SHURU - PREV CLOSE FIX BLOCK ---
-_prev_cache = {}
-def get_prev_close(token, key, fallback_ohlc_close=0):
-    if key in _prev_cache:
-        ct, cv = _prev_cache[key]
-        if time.time() - ct < 3600:
-            return cv
-    enc = quote(key, safe="")
-    url = "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/2020-01-01"
-    headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
-    try:
-        resp = requests.get(url, headers=headers, timeout=10)
-        if resp.status_code == 200:
-            candles = resp.json().get("data", {}).get("candles", [])
-            if len(candles) >= 2:
-                candles_sorted = sorted(candles, key=lambda x: x[0])
-                prev_close = float(candles_sorted[-2][4]) if len(candles_sorted) >= 2 else float(candles_sorted[-1][4])
-                _prev_cache[key] = (time.time(), prev_close)
-                return prev_close
-    except:
-        pass
-    return fallback_ohlc_close
 
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
@@ -257,10 +261,12 @@ def get_full_scan(token, stock_names):
             else:
                 high = 0
                 low = 0
-            if prev_from_api <= 0 or abs(prev_from_api - ltp) / max(ltp, 1) < 0.0005:
-                prev = get_prev_close(token, key, prev_from_api)
-            else:
+            # PREV CLOSE - Ek baar wala Record se lo, har baar API nahi
+            prev = PREV_CLOSE_DICT.get(stock, 0)
+            if prev <= 0:
                 prev = prev_from_api
+            if prev <= 0:
+                prev = ltp
             vwap = info.get("average_price", 0) or 0
             vol = info.get("volume", 0) or 0
             buy_q = info.get("total_buy_quantity", 0) or 0
@@ -329,8 +335,7 @@ def get_full_scan(token, stock_names):
         df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
-    
-# --- COPY TABLE WALA BLOCK - YAHAN SE AAGE ---
+
 def show_copy_block(df_to_copy, title="COPY TABLE"):
     if df_to_copy is None or df_to_copy.empty:
         return
@@ -349,27 +354,21 @@ def show_copy_block(df_to_copy, title="COPY TABLE"):
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
 sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
-
 if df_full.empty:
     st.warning("Data nahi aaya - Token check kar ya Market band hai!")
     st.stop()
-
 st.info(f"✅ Prev Close Check - WIPRO ka Prev: {df_full[df_full['Stock']=='WIPRO']['Prev_Close'].values[0] if 'WIPRO' in df_full['Stock'].values else 'N/A'} | Chg_% 0 wale: {(df_full['Chg_%']==0).sum()} stocks")
-
 if sector_choice == "ALL":
     df_show = df_full
 elif sector_choice == "REPO IMPACT":
     df_show = df_full[df_full["Stock"].isin(REPO_STOCKS)]
 else:
     df_show = df_full[df_full["Sector"] == sector_choice]
-
 if not df_show.empty:
     top1 = df_show.iloc[0]
     if top1["Signal"] == "🟢 STRONG BUY":
         send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | Sector {top1['Sector']} | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
-
 st.markdown("---")
-
 if sector_choice == "BANK":
     st.markdown("### 🏦 BANK METER")
     bank_df = df_full[df_full["Stock"].isin(BANK_METER_STOCKS)].sort_values(by="Chg_%", ascending=False)
@@ -381,16 +380,13 @@ if sector_choice == "BANK":
         c3.metric("Sabse Slow Bank", f"{bank_df.iloc[-1]['Stock']} {bank_df.iloc[-1]['Chg_%']}%")
         st.dataframe(bank_df, use_container_width=True, hide_index=True)
     st.markdown("---")
-
 st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
-
 if not df_show.empty:
     df_sorted = df_show.sort_values(by="Chg_%", ascending=False).reset_index(drop=True)
     df_up_only = df_sorted[df_sorted["Chg_%"] > 0]
     df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
     top_up = df_up_only.head(5)
     top_down = df_down_only.head(5)
-
     st.write("🟢 TOP 5 UP WALE - POSITIVE (Chg_% > 0 wale hi)")
     if not top_up.empty:
         st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
@@ -409,7 +405,6 @@ if not df_show.empty:
     show_copy_block(df_show, title="POORI LIST")
 else:
     st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
-
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
     st.rerun()
