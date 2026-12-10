@@ -429,8 +429,6 @@ def get_full_scan(token, stock_names):
                 if prev <= 0:
                     prev = prev_from_api if prev_from_api > 0 else open_price
                 if prev <= 0:
-                    prev = prev_from_api if prev_from_api > 0 else open_price
-                if prev <= 0:
                     prev = ltp
                 chg = ((ltp - prev) / prev) * 100 if prev > 0 else 0
                 rng = rng_temp
