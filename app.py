@@ -75,8 +75,10 @@ def get_prev_close_once(token, key, stock):
         st.session_state.PREV_DATE = today_str
     if stock in st.session_state.PREV_DICT:
         return st.session_state.PREV_DICT[stock]
+    to_date = now_ist().strftime("%Y-%m-%d")
+    from_date = (now_ist() - timedelta(days=10)).strftime("%Y-%m-%d")
     enc = quote(key, safe="")
-    url = "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/2020-01-01"
+    url = "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/" + to_date + "/" + from_date
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     try:
         resp = requests.get(url, headers=headers, timeout=8)
@@ -87,14 +89,9 @@ def get_prev_close_once(token, key, stock):
                 prev_close = float(candles_sorted[-2][4])
                 st.session_state.PREV_DICT[stock] = prev_close
                 return prev_close
-            elif len(candles) == 1:
-                pc = float(candles[0][4])
-                st.session_state.PREV_DICT[stock] = pc
-                return pc
     except:
         pass
     return 0
-
 _loader_new = 0
 _loader_msg = ""
 try:
