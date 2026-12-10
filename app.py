@@ -275,13 +275,13 @@ for i in range(0, len(stock_names), 100):
             tot = buy_q + sell_q
             buy_pct = round((buy_q / tot) * 100, 1) if tot > 0 else 0
             sell_pct = round((sell_q / tot) * 100, 1) if tot > 0 else 0
-            results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
-        if not results:
-            return pd.DataFrame()
-        df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
-        top_keys = set(df_temp["_key"].tolist())
-        final = []
-        for r in results:
+                results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
+    if not results:
+        return pd.DataFrame()
+    df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
+    top_keys = set(df_temp["_key"].tolist())
+    final = []
+    for r in results:
             ema9 = ema21 = ema26 = 0
             ema_status = "OFF"
             vol_spike = 0
