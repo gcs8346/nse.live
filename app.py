@@ -5,7 +5,7 @@ import time
 import gzip, json, io, csv, zipfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
-
+from concurrent.futures import ThreadPoolExecutor
 IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
@@ -199,6 +199,18 @@ def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     results = []
+    def _fetch_prev(stk):
+        try:
+            return stk, get_prev_close_once(token, ALL_MAP.get(stk, ""), stk)
+        except:
+            return stk, 0
+    try:
+        with ThreadPoolExecutor(max_workers=20) as ex:
+            for _stk, _pv in ex.map(_fetch_prev, stock_names):
+                if _pv > 0:
+                    st.session_state.PREV_DICT[_stk] = _pv
+    except:
+        pass
     for i in range(0, len(stock_names), 100):
         batch = stock_names[i:i+100]
         seen_keys = set()
