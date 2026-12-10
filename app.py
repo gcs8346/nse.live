@@ -193,6 +193,8 @@ def get_ema_data(token, key):
         result = {"EMA9": round(float(last["ema9"]), 2), "EMA21": round(float(last["ema21"]), 2), "EMA26": round(float(last["ema26"]), 2), "AvgCandleVol": round(float(avg_vol), 0), "LastCandleVol": int(last["volume"])}
         _ema_cache[key] = (now_ts, result)
         return result
+except:
+        return None
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
