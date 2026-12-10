@@ -266,10 +266,10 @@ def get_full_scan(token, stock_names):
             rng_temp = ((high - low) / low) * 100
             if rng_temp < MIN_RANGE_PCT:
                 continue
-open_price = ohlc.get("open", 0) or 0
-prev = open_price
-if prev <= 0:
-    prev = ltp
+            open_price = ohlc.get("open", 0) or 0
+            prev = open_price
+            if prev <= 0:
+            prev = ltp
 
             chg = ((ltp - prev) / prev) * 100
             rng = rng_temp
