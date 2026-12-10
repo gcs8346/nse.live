@@ -396,7 +396,7 @@ if not df_show.empty:
     else:
         st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     df_show = df_show.sort_values("Chg_%", ascending=False)
-    df_show_display = df_show.drop(columns=["LTP", "Prev_Close"], errors="ignore")
+    df_show = df_show.drop(columns=["LTP", "Prev_Close"], errors="ignore")
     st.write("📋 POORI LIST - Is Sector Ki")
     
     st.write(f"Total: {len(df_show)} stocks")
