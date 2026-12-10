@@ -226,7 +226,7 @@ for i in range(0, len(stock_names), 100):
                 resp = requests.get(url, headers=headers, params={"instrument_key": batch}, timeout=15)
                 if resp.status_code == 401:
                     st.error("❌ Token expire! Naya token dalo.")
-                    return pd.DataFrame()
+                return pd.DataFrame()
                 if resp.status_code == 429:
                     time.sleep(5)
                     continue
