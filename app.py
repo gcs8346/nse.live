@@ -425,12 +425,8 @@ def get_full_scan(token, stock_names):
                     continue
                 open_price = ohlc.get("open", 0) or 0
                 # ✅ FIX 1 - Prev ab Historical se lega, ohlc.close se nahi - Chg_% 0 nahi hoga
-                prev = st.session_state.PREV_DICT.get(stock, 0)
-                if prev == ltp:
-                    prev = 0
-                if prev <= 0:
-                    prev = prev_from_api if prev_from_api > 0 else open_price
-                if prev <= 0:
+                prev = ohlc.get("prev_close", 0) or 0
+                if prev <= 0 or prev == ltp:
                     prev = ltp
                 chg = ((ltp - prev) / prev) * 100 if prev > 0 else 0
                 rng = rng_temp
