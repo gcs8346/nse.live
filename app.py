@@ -266,7 +266,10 @@ def get_full_scan(token, stock_names):
             rng_temp = ((high - low) / low) * 100
             if rng_temp < MIN_RANGE_PCT:
                 continue
-            prev = get_prev_close_once(token, key, stock)
+open_price = ohlc.get("open", 0) or 0
+prev = open_price
+if prev <= 0:
+    prev = ltp
             if prev <= 0:
                 prev = prev_from_api
             if prev <= 0:
