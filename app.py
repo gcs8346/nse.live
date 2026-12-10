@@ -267,7 +267,7 @@ def get_full_scan(token, stock_names):
             if prev <= 0:
                 prev = ltp
             chg = ((ltp - prev) / prev) * 100
-                                    rng = rng_temp
+            rng = rng_temp
             vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
             bs = round(buy_q / sell_q, 2) if sell_q > 0 else 99.99
             tot = buy_q + sell_q
