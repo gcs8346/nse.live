@@ -10,9 +10,9 @@ IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
 
-st.set_page_config(page_title="TOPU SCANNER V4 - 500 FULL FIX", layout="wide")
-st.title("TOPU SCANNER V4 - 500 FULL FIX")
-st.caption("500 Stocks | NSE CSV + Upstox File + ALIAS FIX | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
+st.set_page_config(page_title="TOPU SCANNER V5 - PREV CLOSE FIX + COPY", layout="wide")
+st.title("TOPU SCANNER V5 - PREV CLOSE FIX + COPY")
+st.caption("500 Stocks | Prev Close Fix + Copy Table | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
 
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
 try:
@@ -60,10 +60,8 @@ ALL_MAP.update({
 ALIAS_MAP = {"AMARAJABAT":"AMARAJA","GARDENREACH":"GRSE","GMRINFRA":"GMR","GUJGASLTD":"GUJGAS","HBLPOWER":"HBL","JUBLINDS":"JUBLINGREA","LAXMIMACH":"LAXMI","SURYA":"SURYAROSNI","SWANENERGY":"SWAN","TV18BRDCST":"TV18","WELSPUNIND":"WELSPUNLIV","AKZOINDIA":"AKZO","IDFC":"IDFC","MANGCHEFER":"MANGCHEFER","PEL":"PEL","SEQUENT":"SEQUENT","SUBEX":"SUBEX","JBCHEPHARM":"JBCHEPHARM","ICICIPRULI":"ICICIPRULI","HEG":"HEG"}
 REVERSE_ALIAS = {v: k for k, v in ALIAS_MAP.items()}
 
-# FIX 1: PRO_LIST_500 ko ek hi baar banaya, double naam hataye
 PRO_LIST_500_RAW = ["ABFRL","AARTIIND","ABB","ABCAPITAL","ADANIPOWER","AFFLE","AJANTPHARM","AMARAJABAT","AMBER","ANANTRAJ","APARINDS","APLAPOLLO","APTUS","ASAHIINDIA","ASTERDM","ASTRAZEN","ATGL","AVANTIFEED","BAYERCROP","BHARATFORG","BHEL","BIOCON","BLUEDART","BLUESTARCO","BOSCHLTD","CAMPUS","CANFINHOME","CAPLIPOINT","CARBORUNIV","CASTROLIND","CEATLTD","CENTRALBK","CESC","CHAMBLFERT","CHENNPETRO","CIEINDIA","CLEAN","COROMANDEL","CRAFTSMAN","CREDITACC","CRISIL","CROMPTON","CUMMINSIND","CYIENT","DALBHARAT","DATAPATTNS","DEEPAKFERT","DEEPAKNTR","DELTACORP","EASEMYTRIP","EIDPARRY","ELGIEQUIP","EMAMILTD","ENDURANCE","ENGINERSIN","ESCORTS","EXIDEIND","FACT","FINEORG","FINCABLES","FINPIPE","FSL","GABRIEL","GALAXYSURF","GARDENREACH","GARFIBRES","GLAND","GLENMARK","GMRINFRA","GODREJAGRO","GODREJIND","GRANULES","GRAPHITE","GRAVITA","GUJGASLTD","GULFOILLUB","HAPPSTMNDS","HATHWAY","HATSUN","HBLPOWER","HDFCAMC","HEG","HEIDELBERG","HFCL","HINDPETRO","HINDZINC","HONAUT","HSCL","HUDCO","ICICIGI","ICICIPRULI","IDBI","IDFC","IIFL","IEX","IOLCP","IRB","J&KBANK","JAMNAAUTO","JBCHEPHARM","JINDALSAW","JKCEMENT","JKPAPER","JKLAKSHMI","JKTYRE","JSL","JSWHL","JUBLINDS","JUSTDIAL","JYOTHYLAB","KAJARIACER","KANSAINER","KARURVYSYA","KEC","KEI","KENNAMET","KHADIM","KIMS","KIRLOSENG","KRBL","KSB","LAOPALA","LATENTVIEW","LAURUSLABS","LAXMIMACH","LEMONTREE","LICHSGFIN","LICI","LINDEINDIA","LLOYDSENT","LTF","LTTS","LXCHEM","M&MFIN","MAHABANK","MAHSEAMLES","MANAPPURAM","MANGCHEFER","MANORAMA","MAPMYINDIA","MASTEK","MAXHEALTH","MAZDOCK","MCX","MEDANTA","MEDPLUS","METROPOLIS","MFSL","MGL","MHRIL","MIDHANI","MINDACORP","MOTHERSON","MRF","NATCOPHARM","NAUKRI","NAVINFLUOR","NCC","NESCO","NETWORK18","NFL","NIACL","NLCINDIA","NOCIL","NUVOCO","OFSS","OIL","OLECTRA","ORIENTELEC","PAGEIND","PATANJALI","PEL","PFIZER","PGEL","PGHH","PIIND","PNBHOUSING","POLYCAB","POLYMED","POWERINDIA","PRAJIND","PRINCEPIPE","PSB","PTC","PVRINOX","QUESS","RADICO","RAILTEL","RAJESHEXPO","RALLIS","RAMCOCEM","RATNAMANI","RAYMOND","RBLBANK","REDINGTON","RELAXO","RELIGARE","RENUKA","ROUTE","RPGLIFE","SADBHAV","SAFARI","SAMMAANCAP","SANOFI","SAPPHIRE","SARDAEN","SAREGAMA","SBFC","SBICARD","SCHAEFFLER","SEQUENT","SHARDAMOTR","SHILPAMED","SHOPERSTOP","SHYAMMETL","SIEMENS","SKFINDIA","SNOWMAN","SOBHA","SOLARINDS","SONACOMS","SONATSOFTW","STARHEALTH","STEELCAS","STLTECH","SUBEX","SUDARSCHEM","SUMICHEM","SUNDRMFAST","SUPREMEIND","SURYA","SWANENERGY","SYMPHONY","SYNGENE","TATACHEM","TATAINVEST","TCI","TEJASNET","THERMAX","TMB","TRIDENT","TRITURBINE","TTML","TV18BRDCST","UCOBANK","UJJIVANSFB","UNITECH","UPL","UTIAMC","VENKEYS","VGUARD","VIPIND","VRLLOG","VSTIND","WELCORP","WELSPUNIND","WESTLIFE","WHIRLPOOL","YESBANK","ZEEL","ZENSARTECH","ZYDUSWELL","3MINDIA","AADHARHFC","AETHER","AGI","AHLUCONT","AJMERA","AKZOINDIA","ALEMBICLTD","ALLCARGO","ALOKINDS","AMRUTANJAN","ANANDRATHI","ANDHRAPAP","ANMOL","APCOTEXIND","APEX","AARTIDRUGS","AAVAS","ABBOTINDIA","ACE","AEGISLOG","AIAENG","ALKYLAMINE","ANURAS","APOLLO","ASTRAL","ATUL","AVANTEL","BAJAJHLDNG","BALAMINES","BALKRISIND","BALRAMCHIN","BANDHANBNK","BANKINDIA","BATAINDIA","BBTC","BECTORFOOD","BHARATRAS","BIKAJI","BIRLACORP","BSE","BSOFT","CAMLINFINE","CAPACITE","CARE","CARERATING","CCL","CENTURYPLY","CERA","CHALET","CHEMPLAST","CIGNITITEC","CMSINFO","DCMSHRIRAM","DELHIVERY","DIVGI","DODLA","DREAMFOLKS","EDELWEISS","EIHOTEL","ELECON","EMUDHRA","EQUITASBNK","ETHOS","GICRE","GMDCLTD","GNFC","GOCOLORS","GREENPANEL","GRINDWELL","HARSHA","HCG","HIKAL","HLEGLAS","HONASA","HUBTOWN","ICRA","ITI","JBMA","JINDALPOLY","JKIL","JMFINANCIL","JUBLINGREA","KFINTECH","KRSNAA","ADFFOODS","ADVENZYMES","AGARIND","AKSHARCHEM","ALPA","AMBICAAGAR","AMBIKCO","ARVIND","ASHAPURMIN","AURIONPRO","AXISCADES","BAJAJELEC","BALMLAWRIE","BASF"]
 
-# FIX: ALL_MAP wale + naye wale ko ek saath dedup karke 500 tak liya
 PRO_LIST = []
 for _s in list(ALL_MAP.keys()) + PRO_LIST_500_RAW:
     if _s not in PRO_LIST:
@@ -181,18 +179,39 @@ def get_ema_data(token, key):
     except:
         return None
 
+# --- YAHAN SE SHURU - PREV CLOSE FIX BLOCK ---
+_prev_cache = {}
+def get_prev_close(token, key, fallback_ohlc_close=0):
+    if key in _prev_cache:
+        ct, cv = _prev_cache[key]
+        if time.time() - ct < 3600:
+            return cv
+    enc = quote(key, safe="")
+    url = "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/2020-01-01"
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+    try:
+        resp = requests.get(url, headers=headers, timeout=10)
+        if resp.status_code == 200:
+            candles = resp.json().get("data", {}).get("candles", [])
+            if len(candles) >= 2:
+                candles_sorted = sorted(candles, key=lambda x: x[0])
+                prev_close = float(candles_sorted[-2][4]) if len(candles_sorted) >= 2 else float(candles_sorted[-1][4])
+                _prev_cache[key] = (time.time(), prev_close)
+                return prev_close
+    except:
+        pass
+    return fallback_ohlc_close
+
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     results = []
-    # FIX 2: stock_names ko bhi dedup kiya, taaki ek stock 2 baar scan na ho
     seen_keys = set()
     keys_list = []
     for s in stock_names:
         if s in ALL_MAP and ALL_MAP[s] not in seen_keys:
             seen_keys.add(ALL_MAP[s])
             keys_list.append(ALL_MAP[s])
-    # FIX: NSE_EQ|INE... aur NSE_EQ:SYMBOL dono ko pehchano
     rev = {}
     for k, v in ALL_MAP.items():
         rev[v] = k
@@ -230,14 +249,18 @@ def get_full_scan(token, stock_names):
             stock = rev.get(key, key)
             ohlc = info.get("ohlc", {})
             ltp = info.get("last_price", 0) or 0
+            prev_from_api = 0
             if isinstance(ohlc, dict):
-                prev = ohlc.get("close", 0) or 0
+                prev_from_api = ohlc.get("close", 0) or 0
                 high = ohlc.get("high", 0) or 0
                 low = ohlc.get("low", 0) or 0
             else:
-                prev = 0
                 high = 0
                 low = 0
+            if prev_from_api <= 0 or abs(prev_from_api - ltp) / max(ltp, 1) < 0.0005:
+                prev = get_prev_close(token, key, prev_from_api)
+            else:
+                prev = prev_from_api
             vwap = info.get("average_price", 0) or 0
             vol = info.get("volume", 0) or 0
             buy_q = info.get("total_buy_quantity", 0) or 0
@@ -253,7 +276,7 @@ def get_full_scan(token, stock_names):
             tot = buy_q + sell_q
             buy_pct = round((buy_q / tot) * 100, 1) if tot > 0 else 0
             sell_pct = round((sell_q / tot) * 100, 1) if tot > 0 else 0
-            results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
+            results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
     if not results:
         return pd.DataFrame()
     df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
@@ -306,8 +329,23 @@ def get_full_scan(token, stock_names):
         df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
+    
+# --- COPY TABLE WALA BLOCK - YAHAN SE AAGE ---
+def show_copy_block(df_to_copy, title="COPY TABLE"):
+    if df_to_copy is None or df_to_copy.empty:
+        return
+    st.markdown(f"### 📋 {title} - COPY KARNE KE LIYE")
+    csv_data = df_to_copy.to_csv(index=False).encode("utf-8")
+    st.download_button(f"⬇️ {title} - CSV Download Karo", data=csv_data, file_name=f"{title.replace(' ','_')}.csv", mime="text/csv", key=f"dl_{title}_{len(df_to_copy)}")
+    txt = df_to_copy.to_csv(index=False, sep="\t")
+    st.text_area(f"{title} - Isko Select All -> Copy Karo, Mujhe Bhej Do", value=txt, height=180, key=f"txt_{title}_{len(df_to_copy)}")
+    import streamlit.components.v1 as components
+    safe_txt = txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+    components.html(f"""
+    <button onclick="navigator.clipboard.writeText(`{safe_txt}`).then(()=>{{document.getElementById('ok_{title}').innerText='✅ COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:12px 20px;border:none;border-radius:10px;font-size:16px;width:100%;">📋 EK CLICK ME POORA TABLE COPY KARO</button>
+    <p id="ok_{title}" style="text-align:center;"></p>
+    """, height=70)
 
-# --- FINAL FIXED UI - SIRF 1 SECTOR BUTTON ---
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
 sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
@@ -316,6 +354,8 @@ if df_full.empty:
     st.warning("Data nahi aaya - Token check kar ya Market band hai!")
     st.stop()
 
+st.info(f"✅ Prev Close Check - WIPRO ka Prev: {df_full[df_full['Stock']=='WIPRO']['Prev_Close'].values[0] if 'WIPRO' in df_full['Stock'].values else 'N/A'} | Chg_% 0 wale: {(df_full['Chg_%']==0).sum()} stocks")
+
 if sector_choice == "ALL":
     df_show = df_full
 elif sector_choice == "REPO IMPACT":
@@ -323,7 +363,6 @@ elif sector_choice == "REPO IMPACT":
 else:
     df_show = df_full[df_full["Sector"] == sector_choice]
 
-# FIX 4: GADDAR CUT - upar wala df_full.head(5) hata diya, ab sirf Sector ka Top-1 Telegram jayega
 if not df_show.empty:
     top1 = df_show.iloc[0]
     if top1["Signal"] == "🟢 STRONG BUY":
@@ -346,37 +385,31 @@ if sector_choice == "BANK":
 st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
 
 if not df_show.empty:
-    # FIX 5: UP aur DOWN ko bilkul alag kiya - overlap kabhi nahi hoga
     df_sorted = df_show.sort_values(by="Chg_%", ascending=False).reset_index(drop=True)
-    n = len(df_sorted)
-    if n >= 10:
-        top_up = df_sorted.head(5)
-        top_down = df_sorted.tail(5).sort_values(by="Chg_%", ascending=True)
-    elif n >= 2:
-        half = n // 2
-        if half == 0:
-            half = 1
-        top_up = df_sorted.head(half)
-        top_down = df_sorted.tail(n - half).sort_values(by="Chg_%", ascending=True)
-    else:
-        # Sirf 1 stock hai to UP me hi dikhao, DOWN khali rakho
-        top_up = df_sorted.head(1)
-        top_down = df_sorted.iloc[0:0]
+    df_up_only = df_sorted[df_sorted["Chg_%"] > 0]
+    df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
+    top_up = df_up_only.head(5)
+    top_down = df_down_only.head(5)
 
-    st.write("🟢 TOP 5 UP WALE - POSITIVE")
-    st.dataframe(top_up[["Stock","Sector","LTP","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-    st.write("🔴 TOP 5 DOWN WALE - NEGATIVE")
+    st.write("🟢 TOP 5 UP WALE - POSITIVE (Chg_% > 0 wale hi)")
+    if not top_up.empty:
+        st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 UP")
+    else:
+        st.write("Is Sector me UP wala koi stock nahi hai")
+    st.write("🔴 TOP 5 DOWN WALE - NEGATIVE (Chg_% < 0 wale hi)")
     if not top_down.empty:
-        st.dataframe(top_down[["Stock","Sector","LTP","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        st.dataframe(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 DOWN")
     else:
         st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
+    show_copy_block(df_show, title="POORI LIST")
 else:
     st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
 
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
     st.rerun()
-        
