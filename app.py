@@ -236,7 +236,7 @@ def get_full_scan(token, stock_names):
                 time.sleep(2)
         if not data:
             continue      
-                for key, info in data.items():
+            for key, info in data.items():
             done += 1
             progress.progress(done / total if total > 0 else 1)
             stock = rev.get(key, key)
