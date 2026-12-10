@@ -64,43 +64,36 @@ for _s in list(ALL_MAP.keys()) + PRO_LIST_500_RAW:
         PRO_LIST.append(_s)
 PRO_LIST = PRO_LIST[:500]
 
-# --- YAHAN SE NAYA BLOCK HAI - PREV CLOSE EK BAAR WALA ---
-@st.cache_data(ttl=3600)
-def get_all_prev_close_once():
-    prev_dict = {}
+if "PREV_DICT" not in st.session_state:
+    st.session_state.PREV_DICT = {}
+    st.session_state.PREV_DATE = ""
+
+def get_prev_close_once(token, key, stock):
+    today_str = now_ist().strftime("%Y-%m-%d")
+    if st.session_state.PREV_DATE != today_str:
+        st.session_state.PREV_DICT = {}
+        st.session_state.PREV_DATE = today_str
+    if stock in st.session_state.PREV_DICT:
+        return st.session_state.PREV_DICT[stock]
+    enc = quote(key, safe="")
+    url = "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/2020-01-01"
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     try:
-        headers = {"User-Agent": "Mozilla/5.0"}
-        s = requests.Session()
-        s.get("https://www.nseindia.com", headers=headers, timeout=10)
-        today = now_ist().strftime("%d%b%Y").upper()
-        for _try_url in [f"https://archives.nseindia.com/content/historical/EQUITIES/2026/DEC/cm{today}bhav.csv.zip", "https://archives.nseindia.com/content/equities/EQUITY_L.csv"]:
-            try:
-                r = s.get(_try_url, headers=headers, timeout=15)
-                if r.status_code == 200:
-                    if _try_url.endswith(".zip"):
-                        z = zipfile.ZipFile(io.BytesIO(r.content))
-                        txt = z.read(z.namelist()[0]).decode("utf-8", errors="ignore")
-                    else:
-                        txt = r.content.decode("utf-8", errors="ignore")
-                    reader = csv.DictReader(io.StringIO(txt))
-                    for row in reader:
-                        sym = (row.get("SYMBOL") or row.get("Symbol") or "").strip()
-                        pc = row.get("PREV_CLOSE") or row.get("PREVCLOSE") or row.get("CLOSE") or 0
-                        try:
-                            if sym and float(pc) > 0:
-                                prev_dict[sym] = float(pc)
-                        except:
-                            pass
-                    if len(prev_dict) > 100:
-                        break
-            except:
-                continue
+        resp = requests.get(url, headers=headers, timeout=8)
+        if resp.status_code == 200:
+            candles = resp.json().get("data", {}).get("candles", [])
+            if len(candles) >= 2:
+                candles_sorted = sorted(candles, key=lambda x: x[0])
+                prev_close = float(candles_sorted[-2][4])
+                st.session_state.PREV_DICT[stock] = prev_close
+                return prev_close
+            elif len(candles) == 1:
+                pc = float(candles[0][4])
+                st.session_state.PREV_DICT[stock] = pc
+                return pc
     except:
         pass
-    return prev_dict
-
-PREV_CLOSE_DICT = get_all_prev_close_once()
-st.caption(f"Prev Close Record: {len(PREV_CLOSE_DICT)} stocks ek baar me load hue")
+    return 0
 
 _loader_new = 0
 _loader_msg = ""
@@ -251,6 +244,9 @@ def get_full_scan(token, stock_names):
             done += 1
             progress.progress(done / total if total > 0 else 1)
             stock = rev.get(key, key)
+            # NSE_EQ:LTM jaisa naam aaye to usko sahi karo - : ke baad wala hi stock hai
+            if stock.startswith("NSE_EQ:") or stock.startswith("BSE_EQ:"):
+                stock = stock.split(":")[1]
             ohlc = info.get("ohlc", {})
             ltp = info.get("last_price", 0) or 0
             prev_from_api = 0
@@ -261,22 +257,24 @@ def get_full_scan(token, stock_names):
             else:
                 high = 0
                 low = 0
-            # PREV CLOSE - Ek baar wala Record se lo, har baar API nahi
-            prev = PREV_CLOSE_DICT.get(stock, 0)
-            if prev <= 0:
-                prev = prev_from_api
-            if prev <= 0:
-                prev = ltp
+            if low <= 0 or high <= 0 or vol if False else False:
+                continue
             vwap = info.get("average_price", 0) or 0
             vol = info.get("volume", 0) or 0
             buy_q = info.get("total_buy_quantity", 0) or 0
             sell_q = info.get("total_sell_quantity", 0) or 0
-            if prev <= 0 or low <= 0 or high <= 0 or vol < MIN_VOLUME:
+            if low <= 0 or high <= 0 or vol < MIN_VOLUME:
                 continue
+            rng_temp = ((high - low) / low) * 100
+            if rng_temp < MIN_RANGE_PCT:
+                continue
+            prev = get_prev_close_once(token, key, stock)
+            if prev <= 0:
+                prev = prev_from_api
+            if prev <= 0:
+                prev = ltp
             chg = ((ltp - prev) / prev) * 100
-            rng = ((high - low) / low) * 100
-            if rng < MIN_RANGE_PCT:
-                continue
+            rng = rng_temp
             vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
             bs = round(buy_q / sell_q, 2) if sell_q > 0 else 99.99
             tot = buy_q + sell_q
@@ -336,3 +334,75 @@ def get_full_scan(token, stock_names):
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
 
+def show_copy_block(df_to_copy, title="COPY TABLE"):
+    if df_to_copy is None or df_to_copy.empty:
+        return
+    st.markdown(f"### 📋 {title} - COPY KARNE KE LIYE")
+    csv_data = df_to_copy.to_csv(index=False).encode("utf-8")
+    st.download_button(f"⬇️ {title} - CSV Download Karo", data=csv_data, file_name=f"{title.replace(' ','_')}.csv", mime="text/csv", key=f"dl_{title}_{len(df_to_copy)}")
+    txt = df_to_copy.to_csv(index=False, sep="\t")
+    st.text_area(f"{title} - Isko Select All -> Copy Karo, Mujhe Bhej Do", value=txt, height=180, key=f"txt_{title}_{len(df_to_copy)}")
+    import streamlit.components.v1 as components
+    safe_txt = txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+    components.html(f"""
+    <button onclick="navigator.clipboard.writeText(`{safe_txt}`).then(()=>{{document.getElementById('ok_{title}').innerText='✅ COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:12px 20px;border:none;border-radius:10px;font-size:16px;width:100%;">📋 EK CLICK ME POORA TABLE COPY KARO</button>
+    <p id="ok_{title}" style="text-align:center;"></p>
+    """, height=70)
+
+st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
+df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
+sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
+if df_full.empty:
+    st.warning("Data nahi aaya - Token check kar ya Market band hai!")
+    st.stop()
+st.info(f"✅ Prev Close Check - WIPRO ka Prev: {df_full[df_full['Stock']=='WIPRO']['Prev_Close'].values[0] if 'WIPRO' in df_full['Stock'].values else 'N/A'} | Chg_% 0 wale: {(df_full['Chg_%']==0).sum()} stocks")
+if sector_choice == "ALL":
+    df_show = df_full
+elif sector_choice == "REPO IMPACT":
+    df_show = df_full[df_full["Stock"].isin(REPO_STOCKS)]
+else:
+    df_show = df_full[df_full["Sector"] == sector_choice]
+if not df_show.empty:
+    top1 = df_show.iloc[0]
+    if top1["Signal"] == "🟢 STRONG BUY":
+        send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | Sector {top1['Sector']} | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
+st.markdown("---")
+if sector_choice == "BANK":
+    st.markdown("### 🏦 BANK METER")
+    bank_df = df_full[df_full["Stock"].isin(BANK_METER_STOCKS)].sort_values(by="Chg_%", ascending=False)
+    if not bank_df.empty:
+        avg = bank_df["Chg_%"].mean()
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Bank Avg Chg %", f"{avg:.2f}%")
+        c2.metric("Sabse Tez Bank", f"{bank_df.iloc[0]['Stock']} {bank_df.iloc[0]['Chg_%']}%")
+        c3.metric("Sabse Slow Bank", f"{bank_df.iloc[-1]['Stock']} {bank_df.iloc[-1]['Chg_%']}%")
+        st.dataframe(bank_df, use_container_width=True, hide_index=True)
+    st.markdown("---")
+st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
+if not df_show.empty:
+    df_sorted = df_show.sort_values(by="Chg_%", ascending=False).reset_index(drop=True)
+    df_up_only = df_sorted[df_sorted["Chg_%"] > 0]
+    df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
+    top_up = df_up_only.head(5)
+    top_down = df_down_only.head(5)
+    st.write("🟢 TOP 5 UP WALE - POSITIVE (Chg_% > 0 wale hi)")
+    if not top_up.empty:
+        st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 UP")
+    else:
+        st.write("Is Sector me UP wala koi stock nahi hai")
+    st.write("🔴 TOP 5 DOWN WALE - NEGATIVE (Chg_% < 0 wale hi)")
+    if not top_down.empty:
+        st.dataframe(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 DOWN")
+    else:
+        st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
+    st.write("📋 POORI LIST - Is Sector Ki")
+    st.write(f"Total: {len(df_show)} stocks")
+    st.dataframe(df_show, use_container_width=True, hide_index=True)
+    show_copy_block(df_show, title="POORI LIST")
+else:
+    st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
+if AUTO_REFRESH:
+    time.sleep(REFRESH_SEC)
+    st.rerun()
