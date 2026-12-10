@@ -195,7 +195,8 @@ def get_ema_data(token, key):
         return result
     except:
         return None
-
+# Ek baar Record clear karne ke liye - Isko daal ke ek baar chalao, phir hata dena
+# st.session_state.PREV_DICT = {}
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
