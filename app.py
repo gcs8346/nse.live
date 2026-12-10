@@ -63,7 +63,6 @@ for _s in list(ALL_MAP.keys()) + PRO_LIST_500_RAW:
     if _s not in PRO_LIST:
         PRO_LIST.append(_s)
 PRO_LIST = PRO_LIST[:500]
-
 if "PREV_DICT" not in st.session_state:
     st.session_state.PREV_DICT = {}
     st.session_state.PREV_DATE = ""
@@ -92,6 +91,7 @@ def get_prev_close_once(token, key, stock):
     except:
         pass
     return 0
+
 _loader_new = 0
 _loader_msg = ""
 try:
@@ -199,95 +199,94 @@ def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     results = []
-for i in range(0, len(stock_names), 100):
-    batch = stock_names[i:i+100]
-    seen_keys = set()
-    keys_list = []
-    for stock in batch:
-        if s in ALL_MAP and ALL_MAP[s] not in seen_keys:
-            seen_keys.add(ALL_MAP[s])
-            keys_list.append(ALL_MAP[s])
-    rev = {}
-    for k, v in ALL_MAP.items():
-        rev[v] = k
-        if "|" in v:
-            rev[v.replace("|", ":")] = k
-        rev[f"NSE_EQ:{k}"] = k
-        rev[f"BSE_EQ:{k}"] = k
-        rev[k] = k
-    progress = st.progress(0)
-    total = len(keys_list)
-    done = 0
-    for i in range(0, len(keys_list), 100):
-        batch = ",".join(keys_list[i:i+100])
-        data = None
-        for attempt in range(3):
-            try:
-                resp = requests.get(url, headers=headers, params={"instrument_key": batch}, timeout=15)
-                if resp.status_code == 401:
-                    st.error("❌ Token expire! Naya token dalo.")
+    for i in range(0, len(stock_names), 100):
+        batch = stock_names[i:i+100]
+        seen_keys = set()
+        keys_list = []
+        for stock in batch:
+            if stock in ALL_MAP and ALL_MAP[stock] not in seen_keys:
+                seen_keys.add(ALL_MAP[stock])
+                keys_list.append(ALL_MAP[stock])
+        rev = {}
+        for k, v in ALL_MAP.items():
+            rev[v] = k
+            if "|" in v:
+                rev[v.replace("|", ":")] = k
+            rev[f"NSE_EQ:{k}"] = k
+            rev[f"BSE_EQ:{k}"] = k
+            rev[k] = k
+        progress = st.progress(0)
+        total = len(keys_list)
+        done = 0
+        for j in range(0, len(keys_list), 100):
+            batch_q = ",".join(keys_list[j:j+100])
+            data = None
+            for attempt in range(3):
+                try:
+                    resp = requests.get(url, headers=headers, params={"instrument_key": batch_q}, timeout=15)
+                    if resp.status_code == 401:
+                        st.error("❌ Token expire! Naya token dalo.")
+                        break
+                    if resp.status_code == 429:
+                        time.sleep(5)
+                        continue
+                    if resp.status_code != 200:
+                        break
+                    data = resp.json().get("data", {})
                     break
-                if resp.status_code == 429:
-                    time.sleep(5)
+                except:
+                    time.sleep(2)
+            if not data:
+                continue
+            for key, info in data.items():
+                done += 1
+                progress.progress(done / total if total > 0 else 1)
+                stock = rev.get(key, key)
+                if stock.startswith("NSE_EQ:") or stock.startswith("BSE_EQ:"):
+                    stock = stock.split(":")[1]
+                ohlc = info.get("ohlc", {})
+                ltp = info.get("last_price", 0) or 0
+                prev_from_api = 0
+                if isinstance(ohlc, dict):
+                    prev_from_api = ohlc.get("close", 0) or 0
+                    high = ohlc.get("high", 0) or 0
+                    low = ohlc.get("low", 0) or 0
+                else:
+                    high = 0
+                    low = 0
+                vwap = info.get("average_price", 0) or 0
+                vol = info.get("volume", 0) or 0
+                buy_q = info.get("total_buy_quantity", 0) or 0
+                sell_q = info.get("total_sell_quantity", 0) or 0
+                if low <= 0 or high <= 0 or vol < MIN_VOLUME:
                     continue
-                if resp.status_code != 200:
-                    break
-                data = resp.json().get("data", {})
-                break
-            except:
-                time.sleep(2)
-        if not data:
-            continue
-        for key, info in data.items():
-            done += 1
-            progress.progress(done / total if total > 0 else 1)
-            stock = rev.get(key, key)
-            if stock.startswith("NSE_EQ:") or stock.startswith("BSE_EQ:"):
-                stock = stock.split(":")[1]
-            ohlc = info.get("ohlc", {})
-            ltp = info.get("last_price", 0) or 0
-            prev_from_api = 0
-            if isinstance(ohlc, dict):
-                prev_from_api = ohlc.get("close", 0) or 0
-                high = ohlc.get("high", 0) or 0
-                low = ohlc.get("low", 0) or 0
-            else:
-                high = 0
-                low = 0
-            vwap = info.get("average_price", 0) or 0
-            vol = info.get("volume", 0) or 0
-            buy_q = info.get("total_buy_quantity", 0) or 0
-            sell_q = info.get("total_sell_quantity", 0) or 0
-            if low <= 0 or high <= 0 or vol < MIN_VOLUME:
-                continue
-            rng_temp = ((high - low) / low) * 100
-            if rng_temp < MIN_RANGE_PCT:
-                continue
-            open_price = ohlc.get("open", 0) or 0
-            # ✅ FIX - UPSTOX SE SEEDHA - Prev = Upstox ka ohlc.close, Open se nahi!
-            prev = prev_from_api if prev_from_api > 0 else open_price
-            if prev <= 0:
-                prev = ltp
-            chg = ((ltp - prev) / prev) * 100
-            rng = rng_temp
-            vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
-            bs = round(buy_q / sell_q, 2) if sell_q > 0 else 99.99
-            tot = buy_q + sell_q
-            buy_pct = round((buy_q / tot) * 100, 1) if tot > 0 else 0
-            sell_pct = round((sell_q / tot) * 100, 1) if tot > 0 else 0
-            results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
+                rng_temp = ((high - low) / low) * 100
+                if rng_temp < MIN_RANGE_PCT:
+                    continue
+                open_price = ohlc.get("open", 0) or 0
+                prev = prev_from_api if prev_from_api > 0 else open_price
+                if prev <= 0:
+                    prev = ltp
+                chg = ((ltp - prev) / prev) * 100
+                rng = rng_temp
+                vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
+                bs = round(buy_q / sell_q, 2) if sell_q > 0 else 99.99
+                tot = buy_q + sell_q
+                buy_pct = round((buy_q / tot) * 100, 1) if tot > 0 else 0
+                sell_pct = round((sell_q / tot) * 100, 1) if tot > 0 else 0
+                results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
     if not results:
         return pd.DataFrame()
     df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
     top_keys = set(df_temp["_key"].tolist())
     final = []
-    for r in results:  # 👈 4 Space
-        ema9 = ema21 = ema26 = 0  # 👈 8 Space
-        ema_status = "OFF"  # 👈 8 Space
-        vol_spike = 0  # 👈 8 Space
-        avg_cv = 0  # 👈 8 Space
-        last_cv = 0  # 👈 8 Space
-        if r["_key"] in top_keys:  # 👈 8 Space - ema wali line ke barabar!
+    for r in results:
+        ema9 = ema21 = ema26 = 0
+        ema_status = "OFF"
+        vol_spike = 0
+        avg_cv = 0
+        last_cv = 0
+        if r["_key"] in top_keys:
             ed = get_ema_data(token, r["_key"])
             if ed:
                 ema9, ema21, ema26 = ed["EMA9"], ed["EMA21"], ed["EMA26"]
@@ -328,7 +327,7 @@ for i in range(0, len(stock_names), 100):
         df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
-    
+
 def show_copy_block(df_to_copy, title="COPY TABLE"):
     if df_to_copy is None or df_to_copy.empty:
         return
@@ -369,7 +368,6 @@ if not df_show.empty:
     df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
     top_up = df_up_only.head(5)
     top_down = df_down_only.head(5)
-    # ✅ MASTER COPY - POORA DASHBOARD EK SAATH - BANK METER HATA DIYA HAI
     import streamlit.components.v1 as components
     _master_txt = "TOP 5 UP\n" + top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]].to_csv(index=False, sep="\t") + "\nTOP 5 DOWN\n" + top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]].to_csv(index=False, sep="\t") + "\nPOORI LIST\n" + df_show.to_csv(index=False, sep="\t")
     _safe_master = _master_txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
