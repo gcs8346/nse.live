@@ -343,6 +343,157 @@ def show_copy_block(df_to_copy, title="COPY TABLE"):
     <p id="ok_{title}" style="text-align:center;"></p>
     """, height=70)
 
+def get_full_scan(token, stock_names):
+    url = "https://api.upstox.com/v2/market-quote/quotes"
+    headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
+    results = []
+    for i in range(0, len(stock_names), 100):
+        batch = stock_names[i:i+100]
+        seen_keys = set()
+        keys_list = []
+        for stock in batch:
+            if stock in ALL_MAP and ALL_MAP[stock] not in seen_keys:
+                seen_keys.add(ALL_MAP[stock])
+                keys_list.append(ALL_MAP[stock])
+        rev = {}
+        for k, v in ALL_MAP.items():
+            rev[v] = k
+            if "|" in v:
+                rev[v.replace("|", ":")] = k
+            rev[f"NSE_EQ:{k}"] = k
+            rev[f"BSE_EQ:{k}"] = k
+            rev[k] = k
+        progress = st.progress(0)
+        total = len(keys_list)
+        done = 0
+        for j in range(0, len(keys_list), 100):
+            batch_q = ",".join(keys_list[j:j+100])
+            data = None
+            for attempt in range(3):
+                try:
+                    resp = requests.get(url, headers=headers, params={"instrument_key": batch_q}, timeout=15)
+                    if resp.status_code == 401:
+                        st.error("❌ Token expire! Naya token dalo.")
+                        break
+                    if resp.status_code == 429:
+                        time.sleep(5)
+                        continue
+                    if resp.status_code != 200:
+                        break
+                    data = resp.json().get("data", {})
+                    break
+                except:
+                    time.sleep(2)
+            if not data:
+                continue
+            for key, info in data.items():
+                done += 1
+                progress.progress(done / total if total > 0 else 1)
+                stock = rev.get(key, key)
+                if stock.startswith("NSE_EQ:") or stock.startswith("BSE_EQ:"):
+                    stock = stock.split(":")[1]
+                ohlc = info.get("ohlc", {})
+                ltp = info.get("last_price", 0) or 0
+                prev_from_api = 0
+                if isinstance(ohlc, dict):
+                    prev_from_api = ohlc.get("close", 0) or 0
+                    high = ohlc.get("high", 0) or 0
+                    low = ohlc.get("low", 0) or 0
+                else:
+                    high = 0
+                    low = 0
+                vwap = info.get("average_price", 0) or 0
+                vol = info.get("volume", 0) or 0
+                buy_q = info.get("total_buy_quantity", 0) or 0
+                sell_q = info.get("total_sell_quantity", 0) or 0
+                if low <= 0 or high <= 0 or vol < MIN_VOLUME:
+                    continue
+                rng_temp = ((high - low) / low) * 100
+                if rng_temp < MIN_RANGE_PCT:
+                    continue
+                open_price = ohlc.get("open", 0) or 0
+                # ✅ FIX 1 - Prev ab Historical se lega, ohlc.close se nahi - Chg_% 0 nahi hoga
+                prev = get_prev_close_once(token, key, stock)
+                if prev <= 0:
+                    prev = prev_from_api if prev_from_api > 0 else open_price
+                if prev <= 0:
+                    prev = ltp
+                chg = ((ltp - prev) / prev) * 100 if prev > 0 else 0
+                rng = rng_temp
+                vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
+                bs = round(buy_q / sell_q, 2) if sell_q > 0 else 99.99
+                tot = buy_q + sell_q
+                buy_pct = round((buy_q / tot) * 100, 1) if tot > 0 else 0
+                sell_pct = round((sell_q / tot) * 100, 1) if tot > 0 else 0
+                results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
+    if not results:
+        return pd.DataFrame()
+    df_temp = pd.DataFrame(results).sort_values(by="Chg_%", ascending=False).head(20)
+    top_keys = set(df_temp["_key"].tolist())
+    final = []
+    for r in results:
+        ema9 = ema21 = ema26 = 0
+        ema_status = "OFF"
+        vol_spike = 0
+        avg_cv = 0
+        last_cv = 0
+        if r["_key"] in top_keys:
+            ed = get_ema_data(token, r["_key"])
+            if ed:
+                ema9, ema21, ema26 = ed["EMA9"], ed["EMA21"], ed["EMA26"]
+                avg_cv = ed["AvgCandleVol"]
+                last_cv = ed["LastCandleVol"]
+                if ema9 > ema21 > ema26:
+                    ema_status = "BULLISH"
+                elif ema9 < ema21 < ema26:
+                    ema_status = "BEARISH"
+                else:
+                    ema_status = "MIXED"
+                if ed["AvgCandleVol"] > 0:
+                    vol_spike = round(ed["LastCandleVol"] / ed["AvgCandleVol"], 2)
+        above_vwap = r["LTP"] > r["VWAP"]
+        if ema_status == "BULLISH" and above_vwap and r["Chg_%"] > 0:
+            signal = "🟢 STRONG BUY"
+        elif ema_status == "BEARISH" and not above_vwap and r["Chg_%"] < 0:
+            signal = "🔴 STRONG SELL"
+        elif r["Chg_%"] > 0:
+            signal = "🟢 UP"
+        else:
+            signal = "🔴 DOWN"
+        repo_tag = ""
+        if r["Stock"] in REPO_STOCKS:
+            if r["Stock"] in ["HDFCBANK", "ICICIBANK", "AXISBANK", "KOTAKBANK", "SBIN", "PNB", "BANKBARODA", "CANBK"]:
+                repo_tag = "BANK FAYDA" if r["Chg_%"] > 0 else "BANK DOWN?"
+            elif r["Stock"] in ["BAJFINANCE", "BAJAJFINSV", "CHOLAFIN", "SHRIRAMFIN", "PFC", "RECLTD"]:
+                repo_tag = "NBFC FAYDA"
+            elif r["Stock"] in ["DLF", "GODREJPROP", "OBEROIRLTY"]:
+                repo_tag = "REALTY FAYDA"
+            elif r["Stock"] in ["MARUTI", "TATAMOTORS", "M&M", "HEROMOTOCO"]:
+                repo_tag = "AUTO FAYDA"
+        r.update({"Sector": SECTOR_MAP.get(r["Stock"], "OTHER"), "Avg_Candle_Vol": int(avg_cv), "Last_Candle_Vol": int(last_cv), "Vol_Spike": vol_spike, "EMA9": ema9, "EMA21": ema21, "EMA26": ema26, "EMA_Signal": ema_status, "Signal": signal, "Repo_Tag": repo_tag})
+        r.pop("_key", None)
+        final.append(r)
+    df = pd.DataFrame(final)
+    if not df.empty:
+        df = df.drop_duplicates(subset=["Stock"], keep="first")
+        df = df.sort_values(by="Chg_%", ascending=False)
+    return df
+
+def show_copy_block(df_to_copy, title="COPY TABLE"):
+    if df_to_copy is None or df_to_copy.empty:
+        return
+    st.markdown(f"### 📋 {title} - COPY KARNE KE LIYE")
+    csv_data = df_to_copy.to_csv(index=False).encode("utf-8")
+    st.download_button(f"⬇️ {title} - CSV Download Karo", data=csv_data, file_name=f"{title.replace(' ','_')}.csv", mime="text/csv", key=f"dl_{title}_{len(df_to_copy)}")
+    txt = df_to_copy.to_csv(index=False, sep="\t")
+    st.text_area(f"{title} - Isko Select All -> Copy Karo, Mujhe Bhej Do", value=txt, height=180, key=f"txt_{title}_{len(df_to_copy)}")
+    import streamlit.components.v1 as components
+    safe_txt = txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+    components.html(f"""
+    <button onclick="navigator.clipboard.writeText(`{safe_txt}`).then(()=>{{document.getElementById('ok_{title}').innerText='✅ COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:12px 20px;border:none;border-radius:10px;font-size:16px;width:100%;">📋 EK CLICK ME POORA TABLE COPY KARO</button>
+    <p id="ok_{title}" style="text-align:center;"></p>
+    """, height=70)
+
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
 sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
@@ -388,7 +539,7 @@ if not df_show.empty:
     else:
         st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     df_show = df_show.sort_values("Chg_%", ascending=False)
-    df_show = df_show.drop(columns=["LTP", "Prev_Close"], errors="ignore")
+    # ✅ FIX 2 - drop wali line hata di, ab LTP + Prev_Close rahega
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
