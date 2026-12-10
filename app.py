@@ -395,6 +395,8 @@ if not df_show.empty:
         show_copy_block(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 DOWN")
     else:
         st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
+    df_show = df_show.sort_values("Chg_%", ascending=False)
+    st.write("📋 POORI LIST - Is Sector Ki")
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
