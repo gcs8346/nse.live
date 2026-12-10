@@ -326,8 +326,7 @@ def get_full_scan(token, stock_names):
         df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
-
-def show_copy_block
+    
 def show_copy_block(df_to_copy, title="COPY TABLE"):
     if df_to_copy is None or df_to_copy.empty:
         return
