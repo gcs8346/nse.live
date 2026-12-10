@@ -199,9 +199,11 @@ def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     results = []
+    for i in range(0, len(stock_names), 100):
+    batch = stock_names[i:i+100]:
     seen_keys = set()
     keys_list = []
-    for s in stock_names:
+    for s in stock_in batch:
         if s in ALL_MAP and ALL_MAP[s] not in seen_keys:
             seen_keys.add(ALL_MAP[s])
             keys_list.append(ALL_MAP[s])
