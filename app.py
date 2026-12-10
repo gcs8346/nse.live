@@ -270,10 +270,7 @@ open_price = ohlc.get("open", 0) or 0
 prev = open_price
 if prev <= 0:
     prev = ltp
-            if prev <= 0:
-                prev = prev_from_api
-            if prev <= 0:
-                prev = ltp
+
             chg = ((ltp - prev) / prev) * 100
             rng = rng_temp
             vwap_diff = ((ltp - vwap) / vwap) * 100 if vwap > 0 else 0
