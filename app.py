@@ -415,6 +415,8 @@ else:
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
     show_copy_block(df_show, title="POORI LIST")
+    st.write("📋 POORI LIST - 500 STOCKS")
+    st.dataframe(df_show, use_container_width=True)
 
     st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
 if AUTO_REFRESH:
