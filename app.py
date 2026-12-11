@@ -156,17 +156,20 @@ def get_ema_data(token, key):
             return cd
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
     enc = quote(key, safe="")
-    # Pehle Intraday - Market khula ho to
-    for url in [
+    today = now_ist().strftime("%Y-%m-%d")
+    past = (now_ist() - timedelta(days=40)).strftime("%Y-%m-%d")
+    urls = [
         "https://api.upstox.com/v2/historical-candle/intraday/" + enc + "/" + INTERVAL,
-        "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/" + now_ist().strftime("%Y-%m-%d") + "/" + (now_ist() - timedelta(days=30)).strftime("%Y-%m-%d")
-    ]:
+        "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/" + today + "/" + past,
+        "https://api.upstox.com/v2/historical-candle/" + enc + "/1minute/" + today + "/" + past,
+    ]
+    for url in urls:
         try:
             resp = requests.get(url, headers=headers, timeout=10)
             if resp.status_code != 200:
                 continue
             candles = resp.json().get("data", {}).get("candles", [])
-            if len(candles) < 10:
+            if len(candles) < 5:
                 continue
             candles = sorted(candles, key=lambda x: x[0])
             df = pd.DataFrame(candles, columns=["time", "open", "high", "low", "close", "volume", "oi"])
@@ -180,7 +183,7 @@ def get_ema_data(token, key):
             return result
         except:
             continue
-    return None    
+    return None
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
