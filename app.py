@@ -395,14 +395,14 @@ if not df_show.empty:
     <p id="ok_master" style="text-align:center;"></p>
     """, height=70)
     st.write("🟢 TOP 5 STRONG BUY - TRADE WALE")
-    trade_buy = df_final[df_final["Signal"] == "🟢 STRONG BUY"].sort_values(by="Chg_%", ascending=False).head(5)
+    trade_buy = df[df["Signal"] == "🟢 STRONG BUY"].sort_values(by="Chg_%", ascending=False).head(5)
     if not trade_buy.empty:
         st.dataframe(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
         show_copy_block(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG BUY")
     else:
         st.write("Abhi STRONG BUY wala koi Trade nahi hai")
     st.write("🔴 TOP 5 STRONG SELL / SHORT - TRADE WALE")
-    trade_sell = df_final[df_final["Signal"] == "🔴 STRONG SELL"].sort_values(by="Chg_%", ascending=True).head(5)
+    trade_sell = df[df["Signal"] == "🔴 STRONG SELL"].sort_values(by="Chg_%", ascending=True).head(5)
     if not trade_sell.empty:
         st.dataframe(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
         show_copy_block(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG SELL")
