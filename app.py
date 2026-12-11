@@ -418,7 +418,7 @@ else:
     st.write("📋 POORI LIST - 500 STOCKS")
     st.dataframe(df_show, use_container_width=True)
     st.markdown("---")
-st.subheader("📋 POORI LIST - 500 STOCKS")
+st.subheader(f"📋 POORI LIST - {len(df_show)} STOCKS")
 st.dataframe(df_show, use_container_width=True)
 
 st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
