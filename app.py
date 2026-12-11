@@ -394,16 +394,20 @@ if not df_show.empty:
     <button onclick="navigator.clipboard.writeText(`{_safe_master}`).then(()=>{{document.getElementById('ok_master').innerText='✅ POORA DASHBOARD COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:14px 20px;border:none;border-radius:10px;font-size:17px;width:100%;">📋 EK CLICK ME POORA DASHBOARD COPY KARO - 5 UP + 5 DOWN + POORI LIST</button>
     <p id="ok_master" style="text-align:center;"></p>
     """, height=70)
-    st.write("🟢 TOP 5 UP WALE - POSITIVE (Chg_% > 0 wale hi)")
-    if not top_up.empty:
-        st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-        show_copy_block(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 UP")
+    st.write("🟢 TOP 5 STRONG BUY - TRADE WALE")
+    trade_buy = df_final[df_final["Signal"] == "🟢 STRONG BUY"].sort_values(by="Chg_%", ascending=False).head(5)
+    if not trade_buy.empty:
+        st.dataframe(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG BUY")
     else:
-        st.write("Is Sector me UP wala koi stock nahi hai")
-    st.write("🔴 TOP 5 DOWN WALE - NEGATIVE (Chg_% < 0 wale hi)")
-    if not top_down.empty:
-        st.dataframe(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-        show_copy_block(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 DOWN")
+        st.write("Abhi STRONG BUY wala koi Trade nahi hai")
+    st.write("🔴 TOP 5 STRONG SELL / SHORT - TRADE WALE")
+    trade_sell = df_final[df_final["Signal"] == "🔴 STRONG SELL"].sort_values(by="Chg_%", ascending=True).head(5)
+    if not trade_sell.empty:
+        st.dataframe(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+        show_copy_block(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG SELL")
+    else:
+        st.write("Abhi STRONG SELL wala koi Trade nahi hai")
     else:
         st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     df_show = df_show.sort_values("Range_%", ascending=False)
