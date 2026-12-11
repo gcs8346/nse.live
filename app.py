@@ -154,28 +154,33 @@ def get_ema_data(token, key):
         ct, cd = _ema_cache[key]
         if now_ts - ct < 60:
             return cd
-    enc = quote(key, safe="")
-    url = "https://api.upstox.com/v2/historical-candle/intraday/" + enc + "/" + INTERVAL
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
-    try:
-        resp = requests.get(url, headers=headers, timeout=10)
-        if resp.status_code != 200:
-            return None
-        candles = resp.json().get("data", {}).get("candles", [])
-        if len(candles) < 10:
-            return None
-        candles = sorted(candles, key=lambda x: x[0])
-        df = pd.DataFrame(candles, columns=["time", "open", "high", "low", "close", "volume", "oi"])
-        df["ema9"] = df["close"].ewm(span=9, adjust=False, min_periods=1).mean()
-        df["ema21"] = df["close"].ewm(span=21, adjust=False, min_periods=1).mean()
-        df["ema26"] = df["close"].ewm(span=26, adjust=False, min_periods=1).mean()
-        last = df.iloc[-1]
-        avg_vol = df["volume"].mean() if len(df) > 0 else 0
-        result = {"EMA9": round(float(last["ema9"]), 2), "EMA21": round(float(last["ema21"]), 2), "EMA26": round(float(last["ema26"]), 2), "AvgCandleVol": round(float(avg_vol), 0), "LastCandleVol": int(last["volume"])}
-        _ema_cache[key] = (now_ts, result)
-        return result
-    except:
-        return None
+    enc = quote(key, safe="")
+    # Pehle Intraday - Market khula ho to
+    for url in [
+        "https://api.upstox.com/v2/historical-candle/intraday/" + enc + "/" + INTERVAL,
+        "https://api.upstox.com/v2/historical-candle/" + enc + "/day/1/" + now_ist().strftime("%Y-%m-%d") + "/" + (now_ist() - timedelta(days=30)).strftime("%Y-%m-%d")
+    ]:
+        try:
+            resp = requests.get(url, headers=headers, timeout=10)
+            if resp.status_code != 200:
+                continue
+            candles = resp.json().get("data", {}).get("candles", [])
+            if len(candles) < 10:
+                continue
+            candles = sorted(candles, key=lambda x: x[0])
+            df = pd.DataFrame(candles, columns=["time", "open", "high", "low", "close", "volume", "oi"])
+            df["ema9"] = df["close"].ewm(span=9, adjust=False, min_periods=1).mean()
+            df["ema21"] = df["close"].ewm(span=21, adjust=False, min_periods=1).mean()
+            df["ema26"] = df["close"].ewm(span=26, adjust=False, min_periods=1).mean()
+            last = df.iloc[-1]
+            avg_vol = df["volume"].mean() if len(df) > 0 else 0
+            result = {"EMA9": round(float(last["ema9"]), 2), "EMA21": round(float(last["ema21"]), 2), "EMA26": round(float(last["ema26"]), 2), "AvgCandleVol": round(float(avg_vol), 0), "LastCandleVol": int(last["volume"])}
+            _ema_cache[key] = (now_ts, result)
+            return result
+        except:
+            continue
+    return None    
 def get_full_scan(token, stock_names):
     url = "https://api.upstox.com/v2/market-quote/quotes"
     headers = {"Accept": "application/json", "Authorization": "Bearer " + token}
@@ -272,7 +277,7 @@ def get_full_scan(token, stock_names):
                 results.append({"Stock": stock, "_key": key, "LTP": round(ltp, 2), "Prev_Close": round(prev, 2), "Chg_%": round(chg, 2), "Range_%": round(rng, 2), "Volume": int(vol), "Buy_Qty": int(buy_q), "Sell_Qty": int(sell_q), "Buy_%": buy_pct, "Sell_%": sell_pct, "Buy/Sell": bs, "VWAP": round(vwap, 2), "VWAP_Diff_%": round(vwap_diff, 2), "Above_VWAP": "✅" if ltp > vwap else "❌", "High_Se_Dur_%": round(((high - ltp) / high) * 100, 2), "Low_Se_Upar_%": round(((ltp - low) / low) * 100, 2)})
     if not results:
         return pd.DataFrame()
-    df_temp = pd.DataFrame(results).sort_values(by="Range_%", ascending=False).head(20)
+    df_temp = pd.DataFrame(results).sort_values(by="Range_%", ascending=False).head(10)
     top_keys = set(df_temp["_key"].tolist())
     final = []
     for r in results:
