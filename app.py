@@ -65,6 +65,52 @@ SECTOR_MAP = {s: _sector_for(s) for s in list(ALL_MAP.keys()) + PRO_LIST}
 REPO_STOCKS = ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN","PNB","BANKBARODA","CANBK","BAJFINANCE","BAJAJFINSV","CHOLAFIN","SHRIRAMFIN","PFC","RECLTD","DLF","GODREJPROP","OBEROIRLTY","MARUTI","TATAMOTORS","M&M","HEROMOTOCO"]
 BANK_METER_STOCKS = ["HDFCBANK","ICICIBANK","AXISBANK","KOTAKBANK","SBIN"]
 # ALL_MAP, PRO_LIST, SECTOR_MAP, REPO_STOCKS - purana wala yahin rakho
+_loader_new = 0
+_loader_msg = ""
+try:
+    _headers = {"User-Agent": "Mozilla/5.0", "Accept-Language": "en-US,en;q=0.9"}
+    _s = requests.Session()
+    _s.get("https://www.nseindia.com", headers=_headers, timeout=15)
+    _r = _s.get("https://archives.nseindia.com/content/equities/EQUITY_L.csv", headers=_headers, timeout=30)
+    if _r.status_code == 200:
+        _txt = _r.content.decode("utf-8", errors="ignore")
+        _reader = csv.DictReader(io.StringIO(_txt))
+        for _row in _reader:
+            _sym = (_row.get("SYMBOL") or "").strip()
+            _isin = (_row.get("ISIN NUMBER") or _row.get("ISIN") or "").strip()
+            if _sym in PRO_LIST and _sym not in ALL_MAP and _isin.startswith("INE"):
+                ALL_MAP[_sym] = "NSE_EQ|" + _isin
+                _loader_new += 1
+        _loader_msg = f"NSE CSV se naye: {_loader_new}"
+except Exception as _e:
+    _loader_msg = f"NSE CSV FAIL: {_e}"
+try:
+    _r2 = requests.get("https://assets.upstox.com/market-quote/instruments/exchange/complete.json.gz", timeout=30)
+    if _r2.status_code == 200:
+        _j = json.loads(gzip.decompress(_r2.content).decode())
+        if isinstance(_j, dict):
+            _j = _j.get("data", []) or list(_j.values())
+        _before = _loader_new
+        for _x in _j:
+            if not isinstance(_x, dict):
+                continue
+            _sym = (_x.get("tradingsymbol") or _x.get("trading_symbol") or _x.get("symbol") or _x.get("name") or "").strip()
+            _key = _x.get("instrument_key") or ""
+            if not _sym or not _key:
+                continue
+            if _sym in PRO_LIST and _sym not in ALL_MAP:
+                ALL_MAP[_sym] = _key
+                _loader_new += 1
+            elif _sym in REVERSE_ALIAS:
+                _our = REVERSE_ALIAS[_sym]
+                if _our in PRO_LIST and _our not in ALL_MAP:
+                    ALL_MAP[_our] = _key
+                    _loader_new += 1
+        _loader_msg += f" | Upstox se aur: {_loader_new - _before}"
+except Exception as _e2:
+    _loader_msg += f" | Upstox FAIL: {_e2}"
+_mapped = sum(1 for s in PRO_LIST if s in ALL_MAP)
+st.success(f"✅ Scanner Ready - Total List: {len(PRO_LIST)} stocks | Mapped: {_mapped} stocks | {_loader_msg}")
 if "PREV_DICT" not in st.session_state:
     st.session_state.PREV_DICT = {}
     st.session_state.PREV_DATE = ""
