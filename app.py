@@ -68,39 +68,7 @@ if "PREV_DICT" not in st.session_state:
     st.session_state.PREV_DICT = {}
     st.session_state.PREV_DATE = ""
 # ===== BLOCK: OPEN-CLOSE SAVE + RANGE SORT + TOP-5 =====
-# 1. Roz ka Open-Close Save - Previous apne aap banega
-import json, os
-SAVE_FILE = "prev_close.json"
 
-# Aaj ka Close Save karo - Kal ka Previous ban jayega
-if os.path.exists(SAVE_FILE):
-    prev_data = json.load(open(SAVE_FILE))
-else:
-    prev_data = {}
-
-# 2. Change ko rehne do - Sort Range se karo
-# Change = (LTP - Open) / Open * 100 - Prev_Close ki zaroorat nahi
-for s in stocks:
-    s['Open'] = s.get('Open', s['LTP'])  # Subah 9:15 wala Open
-    s['Close'] = s['LTP']  # Abhi wala LTP = Close
-    # Range - High-Low se - LTP se
-    s['Range_%'] = (s['High'] - s['Low']) / s['LTP'] * 100 if s['LTP'] else 0
-    # Change - Open se - Prev_Close se nahi
-    s['Chg_%'] = (s['LTP'] - s['Open']) / s['Open'] * 100 if s['Open'] else 0
-    # Previous - Kal wale Save File se
-    s['Prev_Close'] = prev_data.get(s['Stock'], s['Open'])
-
-# 3. Top 5 Up-Down - Range se hi - Change se nahi
-sorted_by_range = sorted(stocks, key=lambda x: x['Range_%'], reverse=True)
-
-TOP5_UP = [s for s in sorted_by_range if s['LTP'] >= s['VWAP']][:5]
-TOP5_DOWN = [s for s in sorted_by_range if s['LTP'] < s['VWAP']][:5]
-
-# 4. Raat ko Save karo - Kal ke liye
-for s in stocks:
-    prev_data[s['Stock']] = s['Close']
-json.dump(prev_data, open(SAVE_FILE, 'w'))
-# ===== BLOCK END =====
 
 def get_prev_close_once(token, key, stock):
     today_str = now_ist().strftime("%Y-%m-%d")
@@ -375,6 +343,39 @@ def get_full_scan(token, stock_names):
         df = df.drop_duplicates(subset=["Stock"], keep="first")
         df = df.sort_values(by="Chg_%", ascending=False)
     return df
+    # ===== BLOCK: OPEN-CLOSE + RANGE + TOP-5 - START =====
+    import json, os
+    SAVE_FILE = "prev_close.json"
+    if os.path.exists(SAVE_FILE):
+        prev_data = json.load(open(SAVE_FILE))
+    else:
+        prev_data = {}
+
+    for s in results:
+        # Open-Close - Roz ka
+        s['Open'] = s.get('Open', s.get('LTP', 0))
+        s['Close'] = s.get('LTP', 0)
+        # Range - High-Low se - LTP se
+        _ltp = s.get('LTP', 0) or 1
+        _high = s.get('High', _ltp)
+        _low = s.get('Low', _ltp)
+        s['Range_%'] = (_high - _low) / _ltp * 100
+        # Change - Open se - Prev_Close se nahi - Change ko rehne do
+        _open = s.get('Open', 0) or 1
+        s['Chg_%'] = (_ltp - _open) / _open * 100
+        # Previous - Kal wale File se
+        s['Prev_Close'] = prev_data.get(s.get('Stock', ''), _open)
+
+    # Top 5 - Range se - Change se nahi
+    sorted_by_range = sorted(results, key=lambda x: x.get('Range_%', 0), reverse=True)
+    TOP5_UP = [s for s in sorted_by_range if s.get('LTP', 0) >= s.get('VWAP', 0)][:5]
+    TOP5_DOWN = [s for s in sorted_by_range if s.get('LTP', 0) < s.get('VWAP', 0)][:5]
+
+    # Raat ko Save - Kal ke liye
+    for s in results:
+        prev_data[s.get('Stock', '')] = s.get('Close', 0)
+    json.dump(prev_data, open(SAVE_FILE, 'w'))
+    # ===== BLOCK: END =====
 
 def show_copy_block(df_to_copy, title="COPY TABLE"):
     if df_to_copy is None or df_to_copy.empty:
