@@ -421,7 +421,7 @@ else:
 st.subheader("📋 POORI LIST - 500 STOCKS")
 st.dataframe(df_show, use_container_width=True)
 
-    st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
+st.write("Is Sector me abhi koi Stock Filter me pass nahi hua")
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
     st.rerun()
