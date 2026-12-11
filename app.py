@@ -375,6 +375,8 @@ def get_full_scan(token, stock_names):
     for s in results:
         prev_data[s.get('Stock', '')] = s.get('Close', 0)
     json.dump(prev_data, open(SAVE_FILE, 'w'))
+    results.sort(key=lambda x: x.get('Range_%', 0), reverse=True)
+    # ^ Bas yehi - Khatam - Iske baad kuch nahi!
     # ===== BLOCK: END =====
 
 def show_copy_block(df_to_copy, title="COPY TABLE"):
