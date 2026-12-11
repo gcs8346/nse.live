@@ -408,8 +408,8 @@ if not df_show.empty:
         show_copy_block(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG SELL")
     else:
         st.write("Abhi STRONG SELL wala koi Trade nahi hai")
-    else:
-        st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
+else:
+    st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
     df_show = df_show.sort_values("Range_%", ascending=False)
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
