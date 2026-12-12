@@ -35,6 +35,7 @@ h1 { font-size: 28px !important; }
 .pill-active { background: linear-gradient(90deg, #4F7CFF, #C86BFF); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; }
 </style>
 """, unsafe_allow_html=True)
+st.markdown("**TOPU SCANNER** - G Sharma")
 
 search = ""
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
