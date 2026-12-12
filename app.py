@@ -6,7 +6,6 @@ import gzip, json, io, csv, zipfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
-IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
 import streamlit as st
@@ -32,21 +31,9 @@ h1 { font-size: 28px !important; }
 </style>
 """, unsafe_allow_html=True)
 
-st.markdown('<div class="gradient-text">TOPU SCANNER</div>', unsafe_allow_html=True)
-st.caption("Markets • Sectors • Strength")
-
-# Search
-search = st.text_input("", placeholder="🔍 Search stock...")
-
-# Pills
-c1,c2,c3 = st.columns(3)
-with c1: st.markdown('<span class="pill-active">Sectors</span>', unsafe_allow_html=True)
-with c2: st.markdown('<span class="pill">Indices</span>', unsafe_allow_html=True)
-with c3: st.markdown('<span class="pill">Movers</span>', unsafe_allow_html=True)
-st.title("TOPU SCANNER V6 - PREV ONCE + FAST")
-st.caption("500 Stocks | Prev Close Ek Baar + Fast Scan | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
+search = ""
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
-try:
+try
     TELEGRAM_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID = st.secrets.get("TELEGRAM_CHAT_ID", "")
 except:
