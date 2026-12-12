@@ -381,20 +381,6 @@ def get_full_scan(token, stock_names):
         df = df.sort_values(by="Range_%", ascending=False)
     return df
 
-def show_copy_block(df_to_copy, title="COPY TABLE"):
-    if df_to_copy is None or df_to_copy.empty:
-        return
-    st.markdown(f"### 📋 {title} - COPY KARNE KE LIYE")
-    csv_data = df_to_copy.to_csv(index=False).encode("utf-8")
-    st.download_button(f"⬇️ {title} - CSV Download Karo", data=csv_data, file_name=f"{title.replace(' ','_')}.csv", mime="text/csv", key=f"dl_{title}_{len(df_to_copy)}")
-    txt = df_to_copy.to_csv(index=False, sep="\t")
-    st.text_area(f"{title} - Isko Select All -> Copy Karo, Mujhe Bhej Do", value=txt, height=180, key=f"txt_{title}_{len(df_to_copy)}")
-    import streamlit.components.v1 as components
-    safe_txt = txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
-    components.html(f"""
-    <button onclick="navigator.clipboard.writeText(`{safe_txt}`).then(()=>{{document.getElementById('ok_{title}').innerText='✅ COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:12px 20px;border:none;border-radius:10px;font-size:16px;width:100%;">📋 EK CLICK ME POORA TABLE COPY KARO</button>
-    <p id="ok_{title}" style="text-align:center;"></p>
-    """, height=70)
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
 sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
@@ -420,25 +406,20 @@ if not df_show.empty:
     df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
     top_up = df_up_only.head(5)
     top_down = df_down_only.head(5)
-    import streamlit.components.v1 as components
-    _master_txt = "TOP 5 UP\n" + top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]].to_csv(index=False, sep="\t") + "\nTOP 5 DOWN\n" + top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]].to_csv(index=False, sep="\t") + "\nPOORI LIST\n" + df_show.to_csv(index=False, sep="\t")
-    _safe_master = _master_txt.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
-    components.html(f"""
-    <button onclick="navigator.clipboard.writeText(`{_safe_master}`).then(()=>{{document.getElementById('ok_master').innerText='✅ POORA DASHBOARD COPY HO GAYA!'}})" style="background:#25D366;color:white;padding:14px 20px;border:none;border-radius:10px;font-size:17px;width:100%;">📋 EK CLICK ME POORA DASHBOARD COPY KARO - 5 UP + 5 DOWN + POORI LIST</button>
-    <p id="ok_master" style="text-align:center;"></p>
-    """, height=70)
+    st.write("🟢 TOP 5 UP")
+    st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
+    st.write("🔴 TOP 5 DOWN")
+    st.dataframe(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
     st.write("🟢 TOP 5 STRONG BUY - TRADE WALE")
     trade_buy = df_sorted[df_sorted["Signal"] == "🟢 STRONG BUY"].sort_values(by="Chg_%", ascending=False).head(5)
     if not trade_buy.empty:
         st.dataframe(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-        show_copy_block(trade_buy[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG BUY")
     else:
         st.write("Abhi STRONG BUY wala koi Trade nahi hai")
     st.write("🔴 TOP 5 STRONG SELL / SHORT - TRADE WALE")
     trade_sell = df_sorted[df_sorted["Signal"] == "🔴 STRONG SELL"].sort_values(by="Chg_%", ascending=True).head(5)
     if not trade_sell.empty:
         st.dataframe(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-        show_copy_block(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], title="TOP 5 STRONG SELL")
     else:
         st.write("Abhi STRONG SELL wala koi Trade nahi hai")
 else:
@@ -447,7 +428,6 @@ else:
     st.write("📋 POORI LIST - Is Sector Ki")
     st.write(f"Total: {len(df_show)} stocks")
     st.dataframe(df_show, use_container_width=True, hide_index=True)
-    show_copy_block(df_show, title="POORI LIST")
     st.write("📋 POORI LIST - 500 STOCKS")
     st.dataframe(df_show, use_container_width=True)
     st.markdown("---")
