@@ -6,6 +6,11 @@ import gzip, json, io, csv, zipfile
 from datetime import datetime, timezone, timedelta
 from urllib.parse import quote
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone, timedelta
+IST = timezone(timedelta(hours=5, minutes=30))
+
+def now_ist():
+    return datetime.now(IST)
 def now_ist():
     return datetime.now(IST)
 import streamlit as st
