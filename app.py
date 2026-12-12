@@ -376,33 +376,12 @@ def get_full_scan(token, stock_names):
 
 st.subheader("🔥 PRO TOP-5 - FULL SIGNAL ke saath")
 df_full = get_full_scan(UPSTOX_TOKEN, PRO_LIST)
-sector_choice = st.selectbox("👉 Sector Chun:", ["ALL","BANK","FINANCE","AUTO","IT","PHARMA","ENERGY","METAL","DEFENCE","FMCG","REALTY","INSURANCE","CEMENT","OTHER","REPO IMPACT"])
 if df_full.empty:
     st.warning("Data nahi aaya - Token check kar ya Market band hai!")
     st.stop()
-st.info(f"✅ Prev Close Check - WIPRO ka Prev: {df_full[df_full['Stock']=='WIPRO']['Prev_Close'].values[0] if 'WIPRO' in df_full['Stock'].values else 'N/A'} | Chg_% 0 wale: {(df_full['Chg_%']==0).sum()} stocks")
-if sector_choice == "ALL":
-    df_show = df_full
-elif sector_choice == "REPO IMPACT":
-    df_show = df_full[df_full["Stock"].isin(REPO_STOCKS)]
-else:
-    df_show = df_full[df_full["Sector"] == sector_choice]
-if not df_show.empty:
-    top1 = df_show.iloc[0]
-    if top1["Signal"] == "🟢 STRONG BUY":
-        send_telegram(f"TOPU STRONG BUY: {top1['Stock']} {top1['Chg_%']}% | Sector {top1['Sector']} | EMA {top1['EMA_Signal']} | VWAP {top1['Above_VWAP']} | Vol Spike {top1['Vol_Spike']}x")
-st.markdown("---")
-st.subheader(f"🔥 TOP-10 - {sector_choice} - 5 UP + 5 DOWN")
+df_show = df_full
 if not df_show.empty:
     df_sorted = df_show.sort_values(by="Range_%", ascending=False).reset_index(drop=True)
-    df_up_only = df_sorted[df_sorted["Chg_%"] > 0].sort_values(by="Chg_%", ascending=False)
-    df_down_only = df_sorted[df_sorted["Chg_%"] < 0].sort_values(by="Chg_%", ascending=True)
-    top_up = df_up_only.head(5)
-    top_down = df_down_only.head(5)
-    st.write("🟢 TOP 5 UP")
-    st.dataframe(top_up[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
-    st.write("🔴 TOP 5 DOWN")
-    st.dataframe(top_down[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
     st.write("🟢 TOP 5 STRONG BUY - TRADE WALE")
     trade_buy = df_sorted[df_sorted["Signal"] == "🟢 STRONG BUY"].sort_values(by="Chg_%", ascending=False).head(5)
     if not trade_buy.empty:
@@ -415,16 +394,7 @@ if not df_show.empty:
         st.dataframe(trade_sell[["Stock","Sector","LTP","Prev_Close","Chg_%","Volume","Signal"]], use_container_width=True, hide_index=True)
     else:
         st.write("Abhi STRONG SELL wala koi Trade nahi hai")
-else:
-    st.write("Is Sector me DOWN wala koi alag stock nahi hai - sab UP me hain")
-    df_show = df_show.sort_values("Range_%", ascending=False)
-    st.write("📋 POORI LIST - Is Sector Ki")
-    st.write(f"Total: {len(df_show)} stocks")
-    st.dataframe(df_show, use_container_width=True, hide_index=True)
-    st.write("📋 POORI LIST - 500 STOCKS")
-    st.dataframe(df_show, use_container_width=True)
-    st.markdown("---")
-st.subheader(f"📋 POORI LIST - {len(df_show)} STOCKS")
+st.write(f"📋 POORI LIST - {len(df_show)} STOCKS")
 st.dataframe(df_show, use_container_width=True)
 if AUTO_REFRESH:
     time.sleep(REFRESH_SEC)
