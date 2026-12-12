@@ -33,7 +33,7 @@ h1 { font-size: 28px !important; }
 
 search = ""
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
-try
+try:
     TELEGRAM_TOKEN = st.secrets.get("TELEGRAM_BOT_TOKEN", "")
     TELEGRAM_CHAT_ID = st.secrets.get("TELEGRAM_CHAT_ID", "")
 except:
