@@ -9,7 +9,40 @@ from concurrent.futures import ThreadPoolExecutor
 IST = timezone(timedelta(hours=5, minutes=30))
 def now_ist():
     return datetime.now(IST)
-st.set_page_config(page_title="TOPU SCANNER V6 - PREV ONCE + FAST", layout="wide")
+import streamlit as st
+st.set_page_config(page_title="TOPU", layout="wide")
+st.markdown("""
+<style>
+.stApp { background: #0D0D0D; color: white; }
+h1 { font-size: 28px !important; }
+.gradient-text {
+  background: linear-gradient(90deg, #4F7CFF, #C86BFF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-weight: 800; font-size: 32px;
+}
+.card {
+  background: #1A1A1A; border-radius: 16px;
+  padding: 14px; margin-bottom: 10px;
+}
+.green-bar { height: 6px; background: #1E3A2A; border-radius: 10px; }
+.green-fill { height: 6px; background: #00D09C; border-radius: 10px; }
+.pill { background: #2A2A2A; color: #AAA; padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+.pill-active { background: linear-gradient(90deg, #4F7CFF, #C86BFF); color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; }
+</style>
+""", unsafe_allow_html=True)
+
+st.markdown('<div class="gradient-text">TOPU SCANNER</div>', unsafe_allow_html=True)
+st.caption("Markets • Sectors • Strength")
+
+# Search
+search = st.text_input("", placeholder="🔍 Search stock...")
+
+# Pills
+c1,c2,c3 = st.columns(3)
+with c1: st.markdown('<span class="pill-active">Sectors</span>', unsafe_allow_html=True)
+with c2: st.markdown('<span class="pill">Indices</span>', unsafe_allow_html=True)
+with c3: st.markdown('<span class="pill">Movers</span>', unsafe_allow_html=True)
 st.title("TOPU SCANNER V6 - PREV ONCE + FAST")
 st.caption("500 Stocks | Prev Close Ek Baar + Fast Scan | IST: " + now_ist().strftime("%d %b %Y, %I:%M:%S %p IST"))
 UPSTOX_TOKEN = st.sidebar.text_input("1. Upstox Token Dalo", type="password")
